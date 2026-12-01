@@ -387,13 +387,15 @@ summarisePlotData <- function(data, input) {
 #' Pairwise t-tests, because people like p-values and little stars
 #'
 #' @param data tibble. A subset of the data.
+#' @param isLog logical. Whether the values are already log transformed.
 #' @return tibble. Tidy result of the test, built with \code{broom::tidy}.
 #' @noRd
-testPairwise <- function(data) {
+testPairwise <- function(data, isLog = FALSE) {
   response <- data$value
   group    <- data$sample
+  x <- if (isLog) response else log(response)
   pairwise.t.test(
-    x = log(response), g = group,
+    x = x, g = group,
     paired = FALSE, alternative = "two.sided"
   ) %>%
     broom::tidy()
@@ -404,6 +406,7 @@ testPairwise <- function(data) {
 #' @param data tibble. The full dataset.
 #' @param input list. Input list from the shiny UI. Uses:
 #'   - aesX string.
+#'   - log2Transform logical.
 #' @return tibble. Tidy results of all tests, built with \code{broom::tidy}.
 #' @noRd
 doAllPairwiseComparisons <- function(data, input) {
@@ -411,7 +414,11 @@ doAllPairwiseComparisons <- function(data, input) {
   res <- data %>%
     group_by(!!sym(input$aesX)) %>%
     nest() %>%
-    mutate(pairwise = map(data, possibly(testPairwise, emptyResult))) %>%
+    mutate(pairwise = map(
+      data,
+      possibly(testPairwise, emptyResult),
+      isLog = isTRUE(input$log2Transform)
+    )) %>%
     select(-data) %>%
     unnest(pairwise)
   # unnest() drops the result columns when no test could be run at all
