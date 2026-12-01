@@ -2,7 +2,7 @@
 % Please edit documentation in R/data_processing.R
 \name{addLipidProperties}
 \alias{addLipidProperties}
-\title{Add Lipid properties}
+\title{Add lipid properties}
 \usage{
 addLipidProperties(
   data,
@@ -14,13 +14,13 @@ addLipidProperties(
 )
 }
 \arguments{
-\item{data}{tibble. rawData}
+\item{data}{tibble. Raw data.}
 
-\item{lipidClassOrder}{character vector, order of lipid classes}
+\item{lipidClassOrder}{character vector. Order of the lipid classes.}
 }
 \value{
-tibble. enhanced data
+tibble. Enhanced data.
 }
 \description{
-Based on lipid column
+Based on the lipid column.
 }

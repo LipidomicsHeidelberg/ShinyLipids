@@ -7,10 +7,10 @@
 parseDate(col)
 }
 \arguments{
-\item{col}{character vector.}
+\item{col}{character vector. Dates formatted as yymmdd.}
 }
 \value{
-date vector.
+date vector. Parsed dates.
 }
 \description{
 Make a date

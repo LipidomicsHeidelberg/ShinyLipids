@@ -7,19 +7,19 @@
 createPlotData(data, input)
 }
 \arguments{
-\item{data}{:: tibble}
+\item{data}{tibble. Data.}
 
-\item{input}{:: list. Input list from shiny ui. Uses
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item summariseTechnicalReplicates :: boolean
-\item aesX :: string
-\item aesColor :: string
-\item aesFacetCol :: string | ""
-\item aesFacetRow :: string | ""
+\item summariseTechnicalReplicates logical.
+\item aesX string.
+\item aesColour string.
+\item aesFacetCol string, may be "".
+\item aesFacetRow string, may be "".
 }}
 }
 \value{
-:: tibble. neat data
+tibble. Neat data.
 }
 \description{
 Based on the aesthetic mappings.

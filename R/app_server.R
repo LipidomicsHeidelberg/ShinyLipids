@@ -1,19 +1,25 @@
+#' Server logic of the app
+#'
+#' @param input list. Shiny inputs.
+#' @param output list. Shiny outputs.
+#' @param session ShinySession. Current session.
+#' @noRd
 app_server <- function(input, output, session) {
   # Share link mode ####
   # Read URL parameters once at session start
   .query         <- isolate(parseQueryString(session$clientData$url_search))
-  .share_mode    <- isTRUE(.query[["shared"]] == "1")
-  .share_dataset <- if (!is.null(.query[["dataset"]])) as.integer(.query[["dataset"]]) else NULL
+  .shareMode    <- isTRUE(.query[["shared"]] == "1")
+  .shareDataset <- if (!is.null(.query[["dataset"]])) as.integer(.query[["dataset"]]) else NULL
 
-  if (.share_mode && !is.null(.share_dataset)) {
+  if (.shareMode && !is.null(.shareDataset)) {
     # Auto-select the dataset once metadata is loaded
     observe({
       choices <- metaData()$id
       names(choices) <- paste(metaData()$id, "-", metaData()$title)
-      updateSelectInput(session, "ID", choices = choices, selected = .share_dataset)
+      updateSelectInput(session, "id", choices = choices, selected = .shareDataset)
     })
     # Hide the dataset selector
-    shinyjs::hide("ID")
+    shinyjs::hide("id")
     # Hide the Tables sidebar menu item and its tab body
     shinyjs::runjs("$('[data-value=\"metadata\"]').closest('li').hide();")
     shinyjs::runjs("$('#shiny-tab-metadata').hide();")
@@ -26,47 +32,47 @@ app_server <- function(input, output, session) {
 
   # Setup ####
   databaseConnection <- golem::get_golem_options("db")
-  
+
   # Data ####
   # * Metadata / list of data sets ####
   metaData <- reactive({
     collectMetaData(databaseConnection)
   })
-  
+
   # * rawData ####
   rawData <- reactive({
-    validate(need(input$ID, "Please select a dataset first."))
-    collectRawData(id = input$ID, con = databaseConnection) %>% 
-      imputeMissingIf(input) %>% 
+    validate(need(input$id, "Please select a dataset first."))
+    collectRawData(id = input$id, con = databaseConnection) %>%
+      imputeMissingIf(input) %>%
       addLipidProperties(lipidClassOrder = collectLipidClassOrder(databaseConnection))
   })
-  
+
   # * filteredData ####
   filteredData <- reactive({
     rawData() %>%
       filterRawDataFor(input)
   })
-  
+
   # * mainData ####
   mainData <- reactive({
     validate(need(nrow(filteredData()) > 0,
-                  "The data was filtered such that there is no data left."))
+      "The data was filtered such that there is no data left."))
     filteredData() %>%
-      standardizeWithin(input)
+      standardiseWithin(input)
   })
-  
+
   # * plotData ####
-  # summarized based on
+  # Summarised based on
   # selected plot type, standards and aes (aesthetics)
   plotData <- reactive({
     req(mainData())
     validate(
       need(
         !(input$summariseTechnicalReplicates &
-            (input$aesColor    == "sample_replicate_technical" |
-               input$aesX      == "sample_replicate_technical" |
-               input$aesFacetCol == "sample_replicate_technical" |
-               input$aesFacetRow == "sample_replicate_technical")
+          (input$aesColour    == "sample_replicate_technical" |
+            input$aesX      == "sample_replicate_technical" |
+            input$aesFacetCol == "sample_replicate_technical" |
+            input$aesFacetRow == "sample_replicate_technical")
         ),
         "You are currently averaging over technical replicates (see the samples tab in the sidebar)
                   and thus can't use this feature in your plots."
@@ -79,9 +85,9 @@ app_server <- function(input, output, session) {
         "Log2 can't be combined with a baseline sample (Data tab)."
       ),
       need(
-        !input$log2Transform || input$stackMode == "none" ,
+        !input$log2Transform || input$stackMode == "none",
         "Log2 only works with bar stacking 'Side by side by amount'.")
-      )
+    )
     data <- if (input$stackMode == "stack_percent_all") totalData() else mainData()
     data %>%
       createPlotData(input) %>%
@@ -93,29 +99,29 @@ app_server <- function(input, output, session) {
   # including classes hidden by the class filters (other filters still apply)
   totalData <- reactive({
     filterInputs <- c("categoryToSelect", "functionalCategoryToSelect",
-                      "filterLengthRange", "filterDoubleBondsRange", "filterOhRange",
-                      "samplesToSelect", "samplesToRemove",
-                      "replicatesToSelect", "replicatesToRemove",
-                      "technicalReplicatesToRemove")
+      "filterLengthRange", "filterDoubleBondsRange", "filterOhRange",
+      "samplesToSelect", "samplesToRemove",
+      "replicatesToSelect", "replicatesToRemove",
+      "technicalReplicatesToRemove")
     withoutClassFilters <- lapply(setNames(nm = filterInputs), function(name) input[[name]])
     filteredData() %>%
-      standardizeToTotal(filterRawDataFor(rawData(), withoutClassFilters))
+      standardiseToTotal(filterRawDataFor(rawData(), withoutClassFilters))
   })
-  
+
   # * meanPlotData ####
-  ## for bars/averages
+  # For bars/averages
   meanPlotData <- reactive({
     req(plotData())
     plotData() %>%
       summarisePlotData(input)
   })
-  
+
   # * PairwiseComparisons ####
-  # from pairwise t-tests on log-transformed data
+  # From pairwise t-tests on log-transformed data
   pairwiseComparisons <- reactive({
     validate(
       need(
-        input$aesColor == "sample",
+        input$aesColour == "sample",
         "To compare between samples, chose sample as the color"
       ),
       need(
@@ -129,24 +135,25 @@ app_server <- function(input, output, session) {
         "You need at least 2 samples to compare them"
       ),
       need(
-        testAllMoreThanOneReplicate(plotData(), input$aesX, input$aesColor),
+        testAllMoreThanOneReplicate(plotData(), input$aesX, input$aesColour),
         "You need more than 1 replicate per sample for everything visible in the plot"))
-    
+
     doAllPairwiseComparisons(data = plotData(), input)
   })
-  
-  
+
+
   # Updating input choices ####
   # * Update selectInput for data sets
-  # based on sets loaded and row selected select clicked row in table
-  
+  # Based on the loaded sets, select the row clicked in the table
+
   # Help modal: full Data tab
-  observeEvent(input$help_data_tab, {
+  observeEvent(input$helpDataTab, {
     showModal(modalDialog(
       title = "Data tab — what does each option do?",
       size  = "l",
       easyClose = TRUE,
       footer = modalButton("Close"),
+      # nolint start: line_length_linter.
       HTML("
         <p>For standardization: <code>value / sum(group) × 100</code>.
         The Y-axis switches from µM to Mol %.
@@ -215,16 +222,18 @@ app_server <- function(input, output, session) {
           </tbody>
         </table>
       ")
+      # nolint end
     ))
   })
 
   # Help modal: full Features -> Plot tab
-  observeEvent(input$help_features_tab, {
+  observeEvent(input$helpFeaturesTab, {
     showModal(modalDialog(
       title = "Features → Plot tab — what does each option do?",
       size  = "l",
       easyClose = TRUE,
       footer = modalButton("Close"),
+      # nolint start: line_length_linter.
       HTML("
         <p>These options decide <em>how the data is grouped and drawn</em>, for the main plot,
         the heatmap and the PCA. Each <strong>point</strong> is one replicate (biological, or technical
@@ -314,33 +323,34 @@ app_server <- function(input, output, session) {
           </tbody>
         </table>
       ")
+      # nolint end
     ))
   })
 
   # Reset button, using shinyjs
   observeEvent(input$resetEverything, {
-    names(defaultInput()) %>% 
+    names(defaultInput()) %>%
       c("quickSpeciesProfileClass") %>%
       walk(shinyjs::reset)
   })
-  
+
   observe({
     choices <- metaData()$id
     names(choices) <- paste(metaData()$id, "-", metaData()$title)
     selection <- input$metaDataTable_rows_selected
     if (!is.null(selection)) {
       updateSelectInput(session,
-                        "ID",
-                        choices  = choices,
-                        selected = choices[[selection]])
+        "id",
+        choices  = choices,
+        selected = choices[[selection]])
     }
   })
-  
+
   # * Updating filtering options by dataset ####
   observe({
     updateAllSelectizeInputs <- partial(updateAllSelectizeInputs,
-                                        data = rawData(),
-                                        session = session)
+      data = rawData(),
+      session = session)
     updateAllSelectizeInputs("samplesToSelect", "sample", NULL)
     updateAllSelectizeInputs("baselineSample", "sample", "")
     updateAllSelectizeInputs("samplesToRemove", "sample", NULL)
@@ -352,34 +362,34 @@ app_server <- function(input, output, session) {
     updateAllSelectizeInputs("lipidClassToSelect", "class", NULL)
     updateAllSelectizeInputs("lipidClassToRemove", "class", NULL)
     updateAllSelectizeInputs("quickSpeciesProfileClass", "class", "")
-    
+
     updateAllRangeInputs <- partial(updateAllRangeInputs,
-                                    data = rawData(),
-                                    session = session)
+      data = rawData(),
+      session = session)
     updateAllRangeInputs("filterLengthRange", "length")
     updateAllRangeInputs("filterDoubleBondsRange", "db")
     updateAllRangeInputs("filterOhRange", "oh")
   })
-  
+
   observe({
     if (is.null(input$samplesToSelect)) {
       updateSelectizeInput(session,
-                           "samplesToRemove",
-                           choices = levels(rawData()$sample)
+        "samplesToRemove",
+        choices = levels(rawData()$sample)
       )
     }
     if (!is.null(input$samplesToSelect)) {
       updateSelectizeInput(session,
-                           "samplesToRemove",
-                           choices = unname(input$samplesToSelect)
+        "samplesToRemove",
+        choices = unname(input$samplesToSelect)
       )
     }
   })
-  
+
   # * Update inputs based on selected default quickoption ####
   observeEvent(input$quickSpeciesProfileClass, {
     if (input$quickSpeciesProfileClass != "") {
-      shinyjs::reset("aesColor")
+      shinyjs::reset("aesColour")
       shinyjs::reset("aesFacetRow")
       shinyjs::reset("aesFacetCol")
       shinyjs::reset("categoryToSelect")
@@ -387,19 +397,19 @@ app_server <- function(input, output, session) {
       shinyjs::reset("lipidClassToRemove")
 
       updateSelectInput(session, "aesX", selected = "lipid")
-      updateSelectizeInput(session, "standardizationFeatures",
-                           selected = c("class", "sample_replicate"))
+      updateSelectizeInput(session, "standardisationFeatures",
+        selected = c("class", "sample_replicate"))
       updateSelectizeInput(session, "lipidClassToSelect",
-                           selected = unname(input$quickSpeciesProfileClass))
+        selected = unname(input$quickSpeciesProfileClass))
     }
   })
-  
+
   observeEvent(input$quickClassProfile, {
-    shinyjs::reset("aesColor")
+    shinyjs::reset("aesColour")
     shinyjs::reset("aesFacetRow")
     shinyjs::reset("aesFacetCol")
     shinyjs::reset("technicalReplicatesToRemove")
-    shinyjs::reset("standardizationFeatures")
+    shinyjs::reset("standardisationFeatures")
     shinyjs::reset("categoryToSelect")
     shinyjs::reset("lipidClassToSelect")
     shinyjs::reset("lipidClassToRemove")
@@ -407,59 +417,69 @@ app_server <- function(input, output, session) {
 
     updateSelectInput(session, "aesX", selected = "class")
   })
-  
+
   # Table Outputs ####
   # * Metadata table ####
-  output$metaDataTable <- DT::renderDT({
-    validate(
-      need(req(metaData()), "No metadata loaded")
-    )
-    if (input$showFullMeta == TRUE) {
-      metaData()
-    } else {
-      metaData()[c("id", "title", "date_upload", "status", "sample_from")]
-    }
-  },
-  server = FALSE, selection = list(mode = "single", selected = 1),
-  options = dtOptions
+  output$metaDataTable <- DT::renderDT(
+    {
+      validate(
+        need(req(metaData()), "No metadata loaded")
+      )
+      if (input$showFullMeta == TRUE) {
+        metaData()
+      } else {
+        metaData()[c("id", "title", "date_upload", "status", "sample_from")]
+      }
+    },
+    server = FALSE,
+    selection = list(mode = "single", selected = 1),
+    options = dtOptions
   )
-  
+
   # * Main Dataset as a table ####
-  output$mainDataTable <- DT::renderDT({
-    mainData()
-  },
-  filter = "none",
-  rownames = FALSE,
-  options  = dtOptions
+  output$mainDataTable <- DT::renderDT(
+    {
+      mainData()
+    },
+    filter = "none",
+    rownames = FALSE,
+    options  = dtOptions
   )
-  
+
   # * meanPlotDataTable ####
-  output$meanPlotDataTable <- DT::renderDT({
-    req(meanPlotData())
-    meanPlotData() %>%
-      select(value,
-             !!sym(input$aesX),
-             everything())
-  },
-  filter           = "none",
-  rownames         = FALSE,
-  options          = dtOptions
+  output$meanPlotDataTable <- DT::renderDT(
+    {
+      req(meanPlotData())
+      meanPlotData() %>%
+        select(value,
+          !!sym(input$aesX),
+          everything())
+    },
+    filter           = "none",
+    rownames         = FALSE,
+    options          = dtOptions
   )
-  
+
   # * pairwiseComparisonsTable ####
-  output$pairwiseComparisonsTable <- DT::renderDT({
-    validate(need("signif" %in% input$mainPlotAdditionalOptions,
-                  "This table only shows when you tick \"Run pairwise t-tests\" in the plot options next to this. "))
-    pairwiseComparisons()
-  }, options = dtOptions, caption = "Calculated via t-tests on log-transformed data. \
+  output$pairwiseComparisonsTable <- DT::renderDT(
+    {
+      validate(need("signif" %in% input$mainPlotAdditionalOptions,
+        paste0(
+          "This table only shows when you tick \"Run pairwise t-tests\" in the plot ",
+          "options next to this. "
+        )))
+      pairwiseComparisons()
+    },
+    options = dtOptions,
+    caption = "Calculated via t-tests on log-transformed data. \
                                   P-values corrected with the Benjamini-Hochberg procedure.")
-  
+
   # Plots ####
   # * Main Plot ####
-  # ** Ranges for zooming by clicking on the plot  ####
+  # ** Ranges for zooming by clicking on the plot ####
 
-  
-  
+
+
   # ** Main Plot Object ####
   ranges <- reactiveValues(x = NULL, y = NULL)
   observeEvent(input$mainPlotDoubleClick, {
@@ -471,100 +491,100 @@ app_server <- function(input, output, session) {
       ranges$x <- NULL
       ranges$y <- NULL
     }
-  }) 
+  })
   mainPlot <- reactive({
     req(plotData(), meanPlotData())
     createMainPlot(plotData              = plotData(),
-                   meanPlotData          = meanPlotData(),
-                   pairwiseComparisons   = pairwiseComparisons(),
-                   input                 = input,
-                   ranges                = ranges)
+      meanPlotData          = meanPlotData(),
+      pairwiseComparisons   = pairwiseComparisons(),
+      input                 = input,
+      ranges                = ranges)
   })
-  
+
   # ** Main Plot Render ####
   output$mainPlot <- renderPlot({
     mainPlot()
   })
-  
+
   # * Heatmap ####
   # ** Heatmap Object ####
   heatmapPlot <- reactive({
     createHeatmap(plotData = meanPlotData(), input)
   })
-  
+
   # ** Heatmap Render ####
   output$heatPlot <- renderPlot({
     heatmapPlot()
   })
-  
+
   # * Dimensionality reduction ####
-  
+
   # ** Updating pca-options ####
-  # update number of principal components,
+  # Update the number of principal components,
   # they should not exceed the dimensions of the data
   observe({
     req(wideData())
     updateSliderInput(session,
-                      "pcaNumberPrincipalComponents",
-                      max = min(dim(wideData())))
+      "pcaNumberPrincipalComponents",
+      max = min(dim(wideData())))
   })
-  
-  # ** data for dimensionality reduction ####
+
+  # ** Data for dimensionality reduction ####
   wideData <- reactive({
     req(plotData())
     validate(
-      need(input$aesColor == "sample",
-           "To perform a PCA, please set color to sample in the mappings"),
+      need(input$aesColour == "sample",
+        "To perform a PCA, please set color to sample in the mappings"),
       need((input$aesX != "sample" &
-              input$aesX != "sample_replicate" &
-              input$aesX != "sample_replicate_technical"),
-           "To perform a PCA, please select a feature other than sample as your x-axis in the mappings"
+        input$aesX != "sample_replicate" &
+        input$aesX != "sample_replicate_technical"),
+      "To perform a PCA, please select a feature other than sample as your x-axis in the mappings"
       ),
       need(input$aesFacetCol == "",
-           "To perform a PCA, please remove any facetting in the mappings"),
+        "To perform a PCA, please remove any facetting in the mappings"),
       need(input$aesFacetRow == "",
-           "To perform a PCA, please remove any facetting in the mappings"),
+        "To perform a PCA, please remove any facetting in the mappings"),
       need(length(unique(plotData()[[input$aesX]])) > 1,
-           "Not enough datapoints to perform PCA")
+        "Not enough datapoints to perform PCA")
     )
     createWideData(plotData = plotData(), input)
   })
-  
+
   # ** pcaPrep ####
   pcaPrep <- reactive({
     createPcaPrep(wideData(), input)
   })
-  
+
   pcaTidy <- reactive(tidy(pcaPrep(), id = "pca"))
   pcaJuice <- reactive(juice(pcaPrep()))
-  
+
   # ** pcaInfo ####
   output$pcaInfo <- renderPlot({
     req(pcaPrep())
     pcaPlotPercentVariation(pcaPrep(), input)
   })
-  
+
   # ** Scores ####
   pcaScoresPlot <- reactive({
     req(pcaJuice())
     createPcaScoresPlot(pcaJuice = pcaJuice(), pcaTidy = pcaTidy(), input)
   })
-  
+
   output$pcaScoresPlot <- renderPlot({
     pcaScoresPlot()
   })
-  
+
   # ** Loadings ####
   pcaLoadingsPlot <- reactive({
     createPcaLoadingsPlot(pcaTidy = pcaTidy(), input)
   })
-  
+
   output$pcaLoadingsPlot <- renderPlot({
     pcaLoadingsPlot()
   })
-  
+
   # Download handlers ####
-  output$saveMetaCSV <-
+  output$saveMetaCsv <-
     downloadHandler(
       filename = function() {
         paste0("datasets_info.csv")
@@ -573,11 +593,11 @@ app_server <- function(input, output, session) {
         write.csv(x = metaData(), file = file)
       }
     )
-  
-  output$saveRawCSV <-
+
+  output$saveRawCsv <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_raw_data.csv")
       },
@@ -585,11 +605,11 @@ app_server <- function(input, output, session) {
         write.csv(x = rawData(), file = file)
       }
     )
-  
-  output$saveMainCSV <-
+
+  output$saveMainCsv <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_filtered_data.csv")
       },
@@ -597,11 +617,11 @@ app_server <- function(input, output, session) {
         write.csv(x = mainData(), file = file)
       }
     )
-  
+
   output$savePlotData <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_plot_data.csv")
       },
@@ -609,11 +629,11 @@ app_server <- function(input, output, session) {
         write.csv(x = plotData(), file = file)
       }
     )
-  
+
   output$saveMeanPlotData <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_means.csv")
       },
@@ -621,24 +641,24 @@ app_server <- function(input, output, session) {
         write.csv(x = meanPlotData(), file = file)
       }
     )
-  
+
   output$saveMainPlot <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_plot.pdf")
       },
       content = function(file) {
         ggsave(file, plot = mainPlot(), width = input$mainWidth,
-               height = input$mainHeight)
+          height = input$mainHeight)
       }
     )
-  
-  output$saveMainPlotRDS <- 
+
+  output$saveMainPlotRds <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_plot.rds")
       },
@@ -646,25 +666,25 @@ app_server <- function(input, output, session) {
         saveRDS(mainPlot(), file)
       }
     )
-  
-  output$saveHeatmap <- 
+
+  output$saveHeatmap <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_heatmap.pdf")
       },
       content = function(file) {
         ggsave(file, plot = heatmapPlot(),
-               width = input$heatWidth,
-               height = input$heatHeight)
+          width = input$heatWidth,
+          height = input$heatHeight)
       }
     )
-  
-  output$saveHeatmapRDS <-
+
+  output$saveHeatmapRds <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_heatmap.rds")
       },
@@ -672,39 +692,39 @@ app_server <- function(input, output, session) {
         saveRDS(heatmapPlot(), file)
       }
     )
-  
-  output$savePCAScores <-
+
+  output$savePcaScores <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_pcaScoresPlot.pdf")
       },
       content = function(file) {
         ggsave(file, plot = pcaScoresPlot(),
-               width = input$pcaWidth,
-               height = input$pcaHeight)
+          width = input$pcaWidth,
+          height = input$pcaHeight)
       }
     )
-  
-  output$savePCALoadings <-
+
+  output$savePcaLoadings <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_pcaLoadingsPlot.pdf")
       },
       content = function(file) {
         ggsave(file, plot = pcaLoadingsPlot(),
-               width = input$pcaWidth,
-               height = input$pcaHeight)
+          width = input$pcaWidth,
+          height = input$pcaHeight)
       }
     )
-  
-  output$savePCAScoresRDS <-
+
+  output$savePcaScoresRds <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "_pcaScoresPlot.rds")
       },
@@ -712,11 +732,11 @@ app_server <- function(input, output, session) {
         saveRDS(pcaScoresPlot(), file)
       }
     )
-  
-  output$savePCALoadingsRDS <-
+
+  output$savePcaLoadingsRds <-
     downloadHandler(
       filename = function() {
-        tmp <- metaData() %>% filter(id == input$ID) %>% select(title)
+        tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
         paste0(Sys.Date(), "_", tmp, "pcaScoresPlot.rds")
       },
@@ -724,7 +744,7 @@ app_server <- function(input, output, session) {
         saveRDS(pcaLoadingsPlot(), file)
       }
     )
-  
+
   # End ####
   # Note: stopApp() and dbDisconnect() removed from onSessionEnded.
   # shiny-server uses one shared R process for all users; calling stopApp()

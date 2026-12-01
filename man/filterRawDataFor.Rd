@@ -7,26 +7,26 @@
 filterRawDataFor(rawData, input)
 }
 \arguments{
-\item{rawData}{:: tibble. rawData}
+\item{rawData}{tibble. Raw data.}
 
-\item{input}{:: list. Input list from shiny ui. Uses
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item standardizeWithinTechnicalReplicate
-\item categoryToSelect :: string | NULL
-\item lipidClassToSelect :: string | NULL
-\item functionalCategoryToSelect :: string | NULL
-\item filterLengthRange :: string | NULL
-\item filterDoubleBondsRange :: string | NULL
-\item filterOhRange :: string | NULL
-\item samplesToSelect :: string | NULL
-\item samplesToRemove :: string | NULL
-\item replicatesToSelect :: string | NULL
-\item replicatesToRemove :: string | NULL
-\item technicalReplicatesToRemove :: string | NULL
+\item categoryToSelect character vector or NULL.
+\item lipidClassToSelect character vector or NULL.
+\item lipidClassToRemove character vector or NULL.
+\item functionalCategoryToSelect character vector or NULL.
+\item filterLengthRange numeric vector or NULL.
+\item filterDoubleBondsRange numeric vector or NULL.
+\item filterOhRange numeric vector or NULL.
+\item samplesToSelect character vector or NULL.
+\item samplesToRemove character vector or NULL.
+\item replicatesToSelect character vector or NULL.
+\item replicatesToRemove character vector or NULL.
+\item technicalReplicatesToRemove character vector or NULL.
 }}
 }
 \value{
-tibble. Lovely filtered data
+tibble. Filtered data.
 }
 \description{
 Filter raw data

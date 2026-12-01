@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme.R
 \name{mainTheme}
 \alias{mainTheme}
-\title{mainTheme}
+\title{Theme of the shiny app}
 \usage{
 mainTheme()
 }
@@ -10,6 +10,5 @@ mainTheme()
 list. A list to be added to a ggplot object.
 }
 \description{
-Add \code{+ mainTheme()} to ggplots
-to apply the theme used in the shiny app.
+Add \code{+ mainTheme()} to ggplots to apply the theme used in the shiny app.
 }

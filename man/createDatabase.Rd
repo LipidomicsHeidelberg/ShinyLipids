@@ -7,20 +7,20 @@
 createDatabase(path = "databaseDump.db", metaData, rawData, overwrite = FALSE)
 }
 \arguments{
-\item{path}{string,
-Path to where you want to save the database dump file}
+\item{path}{string. Where to save the database dump file.}
 
-\item{metaData}{tibble.
-A data.frame with the information about your datasets
-See README on href{https://github.com/jmbuhr/ShinyLipids}{github} for the columns it needs.}
+\item{metaData}{tibble. Information about your datasets. See the README on
+\href{https://github.com/jmbuhr/ShinyLipids}{github} for the columns it needs.}
 
-\item{rawData}{tibble. Metadata of the data sets
-See README on href{https://github.com/jmbuhr/ShinyLipids}{github} for the columns they need.}
+\item{rawData}{tibble. Raw data of the datasets. See the README on
+\href{https://github.com/jmbuhr/ShinyLipids}{github} for the columns it needs.}
 
-\item{overwrite}{boolean.
-Overwrite existing .db file? Default is FALSE.}
+\item{overwrite}{logical. Overwrite an existing .db file? Default is FALSE.}
+}
+\value{
+NULL.
 }
 \description{
-Quickly create your own SQLite database dump from
-dataframes without additional software.
+Quickly create your own SQLite database dump from data frames without
+additional software.
 }

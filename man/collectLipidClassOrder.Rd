@@ -2,20 +2,18 @@
 % Please edit documentation in R/data_processing.R
 \name{collectLipidClassOrder}
 \alias{collectLipidClassOrder}
-\title{Lipid Class Order}
+\title{Lipid class order}
 \usage{
 collectLipidClassOrder(con)
 }
 \arguments{
-\item{con}{A database connection
-If the databse does not have the table
-LIPID_CLASS_ORDER_COMPLETE, the order
-is generated here instead.}
+\item{con}{DBIConnection. Database connection.}
 }
 \value{
-A vector of lipid classes
+character vector. Lipid classes.
 }
 \description{
-Get or create the order in which the different lipid
-classes are displayed on their axis.
+Get or create the order in which the different lipid classes are displayed on
+their axis. If the database does not have the table
+LIPID_CLASS_ORDER_COMPLETE, the order is generated here instead.
 }

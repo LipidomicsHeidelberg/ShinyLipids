@@ -8,10 +8,10 @@ test_that("Create database retains data", {
   tables <- DBI::dbListTables(databaseConnection) %>%
     map(~ DBI::dbReadTable(databaseConnection, .x))
   createDatabase(tmp, tables[[2]], tables[[1]])
-  
+
   newCon <- DBI::dbConnect(RSQLite::SQLite(), tmp)
-  NewTables <- DBI::dbListTables(newCon) %>%
+  newTables <- DBI::dbListTables(newCon) %>%
     map(~ DBI::dbReadTable(newCon, .x))
-  
-  expect_identical(tables, NewTables)
+
+  expect_identical(tables, newTables)
 })

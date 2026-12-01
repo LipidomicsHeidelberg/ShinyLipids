@@ -2,29 +2,31 @@
 % Please edit documentation in R/plot_heatmap.R
 \name{createHeatmap}
 \alias{createHeatmap}
-\title{Create a Heatmap from data}
+\title{Create a heatmap from data}
 \usage{
 createHeatmap(plotData, input)
 }
 \arguments{
-\item{plotData}{tibble. typically meanPlotData()}
+\item{plotData}{tibble. Typically meanPlotData().}
 
-\item{input}{:: list. Uses:
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item standardizationFeatures NULL | character vector.
-\item aesX :: string.
-\item aesColor :: string.
-\item aesFacetCol :: string.
-\item aesFacetRow :: string.
-\item heatLabSize :: numeric. Size of axis labels
-\item heatColor :: string. Color palette
-One of c("viridis", "magma", "plasma", "inferno", "cividis")
-\item heatLogScale :: logical.
+\item standardisationFeatures character vector or NULL.
+\item standardiseWithinTechnicalReplicate logical.
+\item stackMode string.
+\item aesX string.
+\item aesColour string.
+\item aesFacetCol string.
+\item aesFacetRow string.
+\item heatLabSize numeric. Size of the axis labels.
+\item heatColour string. One of "viridis", "magma", "plasma", "inferno",
+"cividis".
+\item heatLogScale logical.
 }}
 }
 \value{
-ggplot. Heatmap
+ggplot. Heatmap.
 }
 \description{
-Create a Heatmap from data
+Create a heatmap from data
 }

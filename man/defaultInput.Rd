@@ -7,12 +7,11 @@
 defaultInput()
 }
 \value{
-:: list. A list of default options to be assigned to \code{input}
+list. Default options to be assigned to \code{input}.
 }
 \description{
-When runninng the shiny app, create the global variable
-\code{defaultInput <- defaultInput()}. When running
-functions from ShinyLipids outside of the Shiny app,
-generate the input list normally created by the web interface
-with \code{input <- defaultInput()}.
+When running the shiny app, create the global variable
+\code{defaultInput <- defaultInput()}. When running functions from ShinyLipids
+outside of the shiny app, generate the input list normally created by the web
+interface with \code{input <- defaultInput()}.
 }

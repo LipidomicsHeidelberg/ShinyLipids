@@ -2,13 +2,13 @@
 % Please edit documentation in R/run_app.R
 \name{run_app}
 \alias{run_app}
-\title{Run the Shiny Application}
+\title{Run the shiny application}
 \usage{
 run_app(...)
 }
 \arguments{
-\item{...}{db (databaseConnection)}
+\item{...}{Golem options, such as db (DBIConnection).}
 }
 \description{
-Run the Shiny Application
+Run the shiny application
 }

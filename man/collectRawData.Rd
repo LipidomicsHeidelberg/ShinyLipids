@@ -2,18 +2,18 @@
 % Please edit documentation in R/data_processing.R
 \name{collectRawData}
 \alias{collectRawData}
-\title{Collect raw data from database}
+\title{Collect raw data from the database}
 \usage{
 collectRawData(id = 1, con)
 }
 \arguments{
-\item{id}{numeric. ID of dataset to collect}
+\item{id}{numeric. ID of the dataset to collect.}
 
-\item{con}{A database connection}
+\item{con}{DBIConnection. Database connection.}
 }
 \value{
-tibble. Raw data
+tibble. Raw data.
 }
 \description{
-Collect raw data from database
+Collect raw data from the database
 }

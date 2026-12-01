@@ -2,25 +2,25 @@
 % Please edit documentation in R/dimensionality_reduction.R
 \name{createPcaPrep}
 \alias{createPcaPrep}
-\title{Create prepped pca recipe}
+\title{Create a prepped PCA recipe}
 \usage{
 createPcaPrep(wideData, input)
 }
 \arguments{
-\item{wideData}{:: tibble.}
+\item{wideData}{tibble. Wide data.}
 
-\item{input}{:: list. Uses:
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item summariseTechnicalReplicates :: logical
-\item aesColor
-\item pcaScale
-\item pcaCenter
-\item pcaNumberPrincipalComponents
+\item summariseTechnicalReplicates logical.
+\item aesColour string.
+\item pcaScale logical.
+\item pcaCentre logical.
+\item pcaNumberPrincipalComponents numeric.
 }}
 }
 \value{
-:: prepped recipe
+recipe. Prepped recipe.
 }
 \description{
-Create prepped pca recipe
+Create a prepped PCA recipe
 }

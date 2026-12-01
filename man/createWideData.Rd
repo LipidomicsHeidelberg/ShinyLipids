@@ -7,17 +7,17 @@
 createWideData(plotData, input)
 }
 \arguments{
-\item{plotData}{:: tibble.}
+\item{plotData}{tibble. Plot data.}
 
-\item{input}{:: list. Uses:
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item aesX :: String
+\item aesX string.
 }}
 }
 \value{
-:: tibble.
+tibble. Wide data.
 }
 \description{
-Create data in wide format for dimensionality reduction workflows
-with tidymodels.
+Create data in wide format for dimensionality reduction workflows with
+tidymodels.
 }

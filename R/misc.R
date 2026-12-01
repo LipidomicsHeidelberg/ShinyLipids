@@ -1,42 +1,39 @@
-#' Create color scale
+#' Create the colour scale
 #'
+#' @param colourCount integer. Number of colours.
+#' @return list. scale_colour_ and scale_fill_ layers.
 #' @importFrom grDevices colorRampPalette
-#' @param colorCount integer
-#'
-#' @return A list with scale_color_ and scale_fill_
-mainScale <- function(colorCount) {
+#' @noRd
+mainScale <- function(colourCount) {
   getPalette <- colorRampPalette(RColorBrewer::brewer.pal(n = 9, name = "Set1"))
   list(
-    scale_fill_manual(values  = getPalette(colorCount)),
-    scale_color_manual(values = getPalette(colorCount))
+    scale_fill_manual(values  = getPalette(colourCount)),
+    scale_colour_manual(values = getPalette(colourCount))
   )
 }
 
 #' Test that all samples have more than one replicate
-#' 
-#' Used before \code{doAllPairwiseComparisons}. 
 #'
-#' @param data tibble. 
+#' @param data tibble. Data.
 #' @param aesX string. Feature on the x-axis.
-#' @param aesColor string. Feature mapped to the color.
-#'
-#' @return boolean.
-testAllMoreThanOneReplicate <- function(data, aesX, aesColor) {
-  cols <- unique(c(aesX, aesColor))
+#' @param aesColour string. Feature mapped to the colour.
+#' @return logical. TRUE if all groups have replicates.
+#' @noRd
+testAllMoreThanOneReplicate <- function(data, aesX, aesColour) {
+  cols <- unique(c(aesX, aesColour))
   cols <- cols[cols != ""]
   data %>%
     group_by(!!!syms(cols)) %>%
     count() %>%
-    pull(n) %>% 
+    pull(n) %>%
     all(. > 1)
 }
 
 
 #' Make a date
 #'
-#' @param col character vector.
-#' 
-#' @return date vector.
+#' @param col character vector. Dates formatted as yymmdd.
+#' @return date vector. Parsed dates.
 #' @export
 parseDate <- function(col) {
   as.Date(col, format = "%y%m%d")

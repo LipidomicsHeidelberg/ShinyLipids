@@ -1,35 +1,40 @@
-#' Create a Heatmap from data
+#' Create a heatmap from data
 #'
-#' @param plotData tibble. typically meanPlotData()
-#' @param input :: list. Uses:
-#' - standardizationFeatures NULL | character vector.
-#' - aesX :: string.
-#' - aesColor :: string.
-#' - aesFacetCol :: string.
-#' - aesFacetRow :: string.
-#' - heatLabSize :: numeric. Size of axis labels
-#' - heatColor :: string. Color palette
-#'   One of c("viridis", "magma", "plasma", "inferno", "cividis")
-#' - heatLogScale :: logical.
-#'
-#' @return ggplot. Heatmap
+#' @param plotData tibble. Typically meanPlotData().
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - standardisationFeatures character vector or NULL.
+#'   - standardiseWithinTechnicalReplicate logical.
+#'   - stackMode string.
+#'   - aesX string.
+#'   - aesColour string.
+#'   - aesFacetCol string.
+#'   - aesFacetRow string.
+#'   - heatLabSize numeric. Size of the axis labels.
+#'   - heatColour string. One of "viridis", "magma", "plasma", "inferno",
+#'     "cividis".
+#'   - heatLogScale logical.
+#' @return ggplot. Heatmap.
 #' @export
 createHeatmap <- function(plotData, input) {
   validate(need(
-    input$aesColor != "",
-    "To draw a heatmap, please select a feature to display by color (used as the y-axis of the heatmap)"
+    input$aesColour != "",
+    paste0(
+      "To draw a heatmap, please select a feature to display by color ",
+      "(used as the y-axis of the heatmap)"
+    )
   ))
-  # The same feature in rows and columns can't be facetted twice: facet it once
+  # The same feature in rows and columns can't be faceted twice: facet it once
   aesFacetCol <- input$aesFacetCol
   aesFacetRow <- input$aesFacetRow
   if (aesFacetRow != "" && aesFacetRow == aesFacetCol) {
     aesFacetRow <- ""
   }
 
-  # Name of the color scale: proportion of total, standardized or plain amounts
+  # Name of the colour scale: proportion of total, standardised or plain amounts
   if (identical(input$stackMode, "stack_percent_all")) {
     fillName <- "proportion of total (all classes) [ % ]"
-  } else if (any(input$standardizationFeatures != "") || input$standardizeWithinTechnicalReplicate) {
+  } else if (any(input$standardisationFeatures != "") ||
+    input$standardiseWithinTechnicalReplicate) {
     fillName <- "amount [ Mol % ]"
   } else {
     fillName <- "amount [ \u00b5M ]"
@@ -38,11 +43,11 @@ createHeatmap <- function(plotData, input) {
     plotData$value <- log1p(plotData$value)
     fillName <- paste("log1p", fillName)
   }
-  
+
   plt <- ggplot(plotData) +
     aes(
       x = factor(!!sym(input$aesX)),
-      y = factor(!!sym(input$aesColor)),
+      y = factor(!!sym(input$aesColour)),
       fill = value
     ) +
     geom_raster() +
@@ -55,14 +60,14 @@ createHeatmap <- function(plotData, input) {
     ) +
     scale_x_discrete(expand = c(0, 0)) +
     scale_y_discrete(expand = c(0, 0)) +
-    scale_fill_viridis_c(option = input$heatColor) +
+    scale_fill_viridis_c(option = input$heatColour) +
     labs(
-      y    = input$aesColor,
+      y    = input$aesColour,
       x    = input$aesX,
       fill = fillName
     )
-  
-  if (aesFacetCol != "" & aesFacetRow != "") {
+
+  if (aesFacetCol != "" && aesFacetRow != "") {
     plt <- plt +
       facet_grid(
         rows   = vars(!!sym(aesFacetRow)),

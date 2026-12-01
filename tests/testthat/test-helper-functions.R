@@ -1,7 +1,7 @@
 context("misc")
 
 test_that("Query for raw data is expected SQL", {
-  query <- createQueryForID(1)
+  query <- createQueryForId(1)
   expect_equal(query, "SELECT * FROM data2 WHERE id = 1")
 })
 
@@ -14,17 +14,18 @@ test_that("Main color scale returns scales", {
 
 test_that("testAllMoreThanOneReplicate catches bad data", {
   aesX <- "x"
-  aesColor <- "col"
+  aesColour <- "col"
   tbl <- tibble(x   = c("l1", "l1", "l1", "l2", "l2", "l2"),
-                col = c("A", "A", "A", "A", "A", "A"))
+    col = c("A", "A", "A", "A", "A", "A"))
   tbl %>%
-    group_by(!!sym(aesX), !!sym(aesColor)) %>%
+    group_by(!!sym(aesX), !!sym(aesColour)) %>%
     count() %>%
     pull(n) %>%
     all(. > 1)
- 
-  expect_true(testAllMoreThanOneReplicate(tbl, aesX, aesColor))
-  expect_false(testAllMoreThanOneReplicate(bind_rows(tbl, list(x = "l3", col = "A")), aesX, aesColor))
+
+  expect_true(testAllMoreThanOneReplicate(tbl, aesX, aesColour))
+  badTbl <- bind_rows(tbl, list(x = "l3", col = "A"))
+  expect_false(testAllMoreThanOneReplicate(badTbl, aesX, aesColour))
 })
 
 test_that("parseDate returns a date", {

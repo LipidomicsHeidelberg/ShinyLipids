@@ -1,30 +1,26 @@
-#' Collect metadata from database
+#' Collect metadata from the database
 #'
-#' @param con database connection object.
-#' Create one yourself with e.g.
-#' \code{DBI::dbConnect(RPostgres::Postgres(), ...)} or
-#' \code{DBI::dbConnect(RSQLite::SQLite(), "<data/exampleDatabase.db>")}
-#' @return tibble. Meta data
+#' @param con DBIConnection. Database connection, created with e.g.
+#'   \code{DBI::dbConnect(RPostgres::Postgres(), ...)} or
+#'   \code{DBI::dbConnect(RSQLite::SQLite(), "<data/exampleDatabase.db>")}.
+#' @return tibble. Metadata.
 #' @export
 collectMetaData <- function(con) {
   collect(tbl(con, sql("SELECT * FROM id_info"))) %>%
     mutate_at(vars(date_upload, date_sample, date_extraction, date_measured),
-              possibly(parseDate, NA_real_)
+      possibly(parseDate, NA_real_)
     ) %>%
     arrange(id)
 }
 
-#' Lipid Class Order
-#' 
-#' Get or create the order in which the different lipid
-#' classes are displayed on their axis.
+#' Lipid class order
 #'
-#' @param con A database connection
-#' If the databse does not have the table
-#' LIPID_CLASS_ORDER_COMPLETE, the order
-#' is generated here instead.
+#' Get or create the order in which the different lipid classes are displayed on
+#' their axis. If the database does not have the table
+#' LIPID_CLASS_ORDER_COMPLETE, the order is generated here instead.
 #'
-#' @return A vector of lipid classes
+#' @param con DBIConnection. Database connection.
+#' @return character vector. Lipid classes.
 #' @export
 collectLipidClassOrder <- function(con) {
   if ("LIPID_CLASS_ORDER_COMPLETE" %in% DBI::dbListTables(con)) {
@@ -41,46 +37,43 @@ collectLipidClassOrder <- function(con) {
       "PIP", "PIP2", "PIP3", "GM1Cer", "GD1Cer", "MAG", "Epi", "PGP", "WE", "FA"
     )
   }
-  return(res)
+  res
 }
 
-#' Generate SQL Query for the selected dataset
+#' Generate the SQL query for the selected dataset
 #'
-#' @param datasetID numeric. ID of the dataset
-#'
-#' @return string. SQL Query
+#' @param datasetId numeric. ID of the dataset.
+#' @return string. SQL query.
 #' @export
-createQueryForID <- function(datasetID) {
-  paste("SELECT * FROM data2", "WHERE id =", datasetID)
+createQueryForId <- function(datasetId) {
+  paste("SELECT * FROM data2", "WHERE id =", datasetId)
 }
 
-#' Collect raw data from database
+#' Collect raw data from the database
 #'
-#' @param con A database connection
-#' @param id numeric. ID of dataset to collect
-#'
-#' @return tibble. Raw data
+#' @param id numeric. ID of the dataset to collect.
+#' @param con DBIConnection. Database connection.
+#' @return tibble. Raw data.
 #' @export
 collectRawData <- function(id = 1, con) {
-  con %>% 
-    tbl(sql(createQueryForID(id))) %>% 
+  con %>%
+    tbl(sql(createQueryForId(id))) %>%
     collect() %>%
     filter(!is.na(value),
-           !is.na(lipid)) %>% 
+      !is.na(lipid)) %>%
     mutate_at(vars(sample_identifier, sample_replicate,
-                   sample_replicate_technical,
-                   category, func_cat),
-              replace_na, "other")
+      sample_replicate_technical,
+      category, func_cat),
+    replace_na, "other")
 }
 
-#' Add Lipid properties
-#' 
-#' Based on lipid column
+#' Add lipid properties
 #'
-#' @param data tibble. rawData
-#' @param lipidClassOrder character vector, order of lipid classes
+#' Based on the lipid column.
 #'
-#' @return tibble. enhanced data
+#' @param data tibble. Raw data.
+#' @param lipidClassOrder character vector. Order of the lipid classes.
+#' @return tibble. Enhanced data.
 #' @export
 addLipidProperties <-
   function(data,
@@ -93,71 +86,66 @@ addLipidProperties <-
              "Desm", "Erg", "CE", "EE", "DAG", "TAG", "PIP",
              "PIP2", "PIP3", "GM1Cer", "GD1Cer", "MAG", "Epi",
              "PGP", "WE", "FA")) {
-  data %>% 
-    separate(col = lipid,
-             into = c("class", "chains"),
-             sep = " ",
-             fill = "right",
-             remove = FALSE
-    ) %>%
-    mutate(
-      class = stringr::str_trim(paste0(class,
-                                       " ",
-                                       stringr::str_replace_na(stringr::str_extract(chains, ".-"), ""))),
-      class = quietly(forcats::fct_relevel)(class, lipidClassOrder)$result,
-      chains           = replace_na(chains, "0:0"),
-      individualChains = stringr::str_split(chains, "/"),
-      length           = stringr::str_extract_all(chains, "\\d+(?=:)") %>% 
-        map_int(~ sum(as.integer(.x))),
-      db               = stringr::str_extract_all(chains, "(?<=:)\\d+") %>% 
-        map_int(~ sum(as.integer(.x))),
-      oh               = stringr::str_extract_all(chains, "(?<=;)\\d+") %>% 
-        map_int(~ sum(as.integer(.x)))
-    ) %>% 
-    mutate(
-      chain_sums = paste0(length, ":", db,
-                          if_else(oh > 0, paste0(";", oh), ""))
-    ) %>% 
-    mutate_if(is.character, factor) %>% 
-    select(id, sample_identifier, lipid, value, everything()) %>% 
-    select(-individualChains)
-}
+    data %>%
+      separate(col = lipid,
+        into = c("class", "chains"),
+        sep = " ",
+        fill = "right",
+        remove = FALSE
+      ) %>%
+      mutate(
+        class = stringr::str_trim(paste0(class,
+          " ",
+          stringr::str_replace_na(stringr::str_extract(chains, ".-"), ""))),
+        class = quietly(forcats::fct_relevel)(class, lipidClassOrder)$result,
+        chains           = replace_na(chains, "0:0"),
+        individualChains = stringr::str_split(chains, "/"),
+        length           = stringr::str_extract_all(chains, "\\d+(?=:)") %>%
+          map_int(~ sum(as.integer(.x))),
+        db               = stringr::str_extract_all(chains, "(?<=:)\\d+") %>%
+          map_int(~ sum(as.integer(.x))),
+        oh               = stringr::str_extract_all(chains, "(?<=;)\\d+") %>%
+          map_int(~ sum(as.integer(.x)))
+      ) %>%
+      mutate(
+        chain_sums = paste0(length, ":", db,
+          if_else(oh > 0, paste0(";", oh), ""))
+      ) %>%
+      mutate_if(is.character, factor) %>%
+      select(id, sample_identifier, lipid, value, everything()) %>%
+      select(-individualChains)
+  }
 
 #' Impute implicit missing values as 0
-#' 
-#' Imputes if \code{input$imputeMissingAs0 == TRUE},
-#' else returns input data.
 #'
-#' @param data :: tibble. rawData
-#' @param input :: list. Input list from shiny ui. Uses
-#' - imputeMissingAs0 :: logical
+#' Imputes if \code{input$imputeMissingAs0 == TRUE}, else returns the input data.
 #'
-#' @return tibble. imputed data
+#' @param data tibble. Raw data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - imputeMissingAs0 logical.
+#' @return tibble. Imputed data.
 #' @export
 imputeMissingIf <- function(data, input) {
   if (input$imputeMissingAs0) {
-    data %>% 
+    data %>%
       complete(id,
-               nesting(lipid, category, func_cat),
-               nesting(sample, sample_replicate, sample_replicate_technical, sample_identifier),
-               fill = list(value = 0))
+        nesting(lipid, category, func_cat),
+        nesting(sample, sample_replicate, sample_replicate_technical, sample_identifier),
+        fill = list(value = 0))
   } else {
     data
   }
 }
 
-#' Standardize data within technical replicates
-#' 
-#' 
+#' Standardise data within technical replicates
 #'
-#' @param data :: tibble. data
-#' @param input :: list. Input list from shiny ui. Uses
-#' - standardizeWithinTechnicalReplicate :: logical
-#'
-#' @return tibble. standardized data
+#' @param data tibble. Data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - standardiseWithinTechnicalReplicate logical.
+#' @return tibble. Standardised data.
 #' @export
-standardizeWithinTechnicalReplicatesIf <- function(data, input) {
-  if (input$standardizeWithinTechnicalReplicate) {
+standardiseWithinTechnicalReplicatesIf <- function(data, input) {
+  if (input$standardiseWithinTechnicalReplicate) {
     group_by(data, id, sample_replicate_technical) %>%
       mutate(value = value / sum(value) * 100) %>%
       ungroup()
@@ -166,84 +154,94 @@ standardizeWithinTechnicalReplicatesIf <- function(data, input) {
   }
 }
 
-#' Filter if not null
-#' 
-#' Filter data based on condition
-#' only if an input var is not NULL
+#' Filter data on a condition only if an input variable is not NULL
 #'
-#' @param data :: tibble. data
-#' @param var :: character vector | NULL
-#' @param condition :: an expression to evaluate in
-#' the context of the data
-#'
-#' @return tibble. filtered data
+#' @param data tibble. Data.
+#' @param var character vector or NULL. Input variable.
+#' @param condition expression. Evaluated in the context of the data.
+#' @return tibble. Filtered data.
+#' @noRd
 filterIfNotNull <- function(data, var, condition) {
   if (!is.null(var)) {
-    filter(data, {{condition}})
+    filter(data, {{ condition }})
   } else {
     data
   }
 }
 
 #' Filter raw data
-#' 
-#' @param rawData :: tibble. rawData
-#' @param input :: list. Input list from shiny ui. Uses
-#' - standardizeWithinTechnicalReplicate
-#' - categoryToSelect :: string | NULL
-#' - lipidClassToSelect :: string | NULL
-#' - functionalCategoryToSelect :: string | NULL
-#' - filterLengthRange :: string | NULL
-#' - filterDoubleBondsRange :: string | NULL
-#' - filterOhRange :: string | NULL
-#' - samplesToSelect :: string | NULL
-#' - samplesToRemove :: string | NULL
-#' - replicatesToSelect :: string | NULL
-#' - replicatesToRemove :: string | NULL
-#' - technicalReplicatesToRemove :: string | NULL
 #'
-#' @return tibble. Lovely filtered data
+#' @param rawData tibble. Raw data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - categoryToSelect character vector or NULL.
+#'   - lipidClassToSelect character vector or NULL.
+#'   - lipidClassToRemove character vector or NULL.
+#'   - functionalCategoryToSelect character vector or NULL.
+#'   - filterLengthRange numeric vector or NULL.
+#'   - filterDoubleBondsRange numeric vector or NULL.
+#'   - filterOhRange numeric vector or NULL.
+#'   - samplesToSelect character vector or NULL.
+#'   - samplesToRemove character vector or NULL.
+#'   - replicatesToSelect character vector or NULL.
+#'   - replicatesToRemove character vector or NULL.
+#'   - technicalReplicatesToRemove character vector or NULL.
+#' @return tibble. Filtered data.
 #' @export
 filterRawDataFor <- function(rawData, input) {
-  rawData %>% 
-    filterIfNotNull(input$categoryToSelect, category %in% input$categoryToSelect) %>% 
+  rawData %>%
+    filterIfNotNull(input$categoryToSelect, category %in% input$categoryToSelect) %>%
     filterIfNotNull(input$lipidClassToSelect, class %in% input$lipidClassToSelect) %>%
     filterIfNotNull(input$lipidClassToRemove, !(class %in% input$lipidClassToRemove)) %>%
-    filterIfNotNull(input$functionalCategoryToSelect, func_cat %in% input$functionalCategoryToSelect) %>% 
-    filterIfNotNull(input$filterLengthRange, between(length, input$filterLengthRange[1], input$filterLengthRange[2])) %>%
-    filterIfNotNull(input$filterDoubleBondsRange, between(db, input$filterDoubleBondsRange[1], input$filterDoubleBondsRange[2])) %>%
-    filterIfNotNull(input$filterOhRange, between(oh, input$filterOhRange[1], input$filterOhRange[2])) %>%
-    filterIfNotNull(input$samplesToSelect, sample %in% input$samplesToSelect) %>% 
-    filterIfNotNull(input$samplesToRemove, !(sample %in% input$samplesToRemove)) %>% 
-    filterIfNotNull(input$replicatesToSelect, sample_replicate %in% input$replicatesToSelect) %>% 
-    filterIfNotNull(input$replicatesToRemove, !(sample_replicate %in% input$replicatesToRemove)) %>% 
-    filterIfNotNull(input$technicalReplicatesToRemove, !(sample_replicate_technical %in% input$technicalReplicatesToRemove))
+    filterIfNotNull(
+      input$functionalCategoryToSelect,
+      func_cat %in% input$functionalCategoryToSelect
+    ) %>%
+    filterIfNotNull(
+      input$filterLengthRange,
+      between(length, input$filterLengthRange[1], input$filterLengthRange[2])
+    ) %>%
+    filterIfNotNull(
+      input$filterDoubleBondsRange,
+      between(db, input$filterDoubleBondsRange[1], input$filterDoubleBondsRange[2])
+    ) %>%
+    filterIfNotNull(
+      input$filterOhRange,
+      between(oh, input$filterOhRange[1], input$filterOhRange[2])
+    ) %>%
+    filterIfNotNull(input$samplesToSelect, sample %in% input$samplesToSelect) %>%
+    filterIfNotNull(input$samplesToRemove, !(sample %in% input$samplesToRemove)) %>%
+    filterIfNotNull(input$replicatesToSelect, sample_replicate %in% input$replicatesToSelect) %>%
+    filterIfNotNull(input$replicatesToRemove, !(sample_replicate %in% input$replicatesToRemove)) %>%
+    filterIfNotNull(
+      input$technicalReplicatesToRemove,
+      !(sample_replicate_technical %in% input$technicalReplicatesToRemove)
+    )
 }
 
 
-#' Standardize raw data
+#' Standardise raw data
 #'
-#' @param data tibble. Raw data
-#' @param input list. Input list from shiny ui. Uses
-#' - baselineSample
-#' - standardizationFeatures :: tibble. rawData
-#'
-#' @return tibble. Standardized data
+#' @param data tibble. Raw data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - baselineSample string.
+#'   - standardisationFeatures character vector or NULL.
+#'   - standardiseWithinTechnicalReplicate logical.
+#' @return tibble. Standardised data.
 #' @export
-standardizeWithin <- function(data, input) {
-  stdFeatures <- input$standardizationFeatures
+standardiseWithin <- function(data, input) {
+  stdFeatures <- input$standardisationFeatures
   stdFeatures <- stdFeatures[stdFeatures != ""]
-  if (input$standardizeWithinTechnicalReplicate) {
+  if (input$standardiseWithinTechnicalReplicate) {
     stdFeatures <- c(stdFeatures, "sample_replicate_technical")
   }
-  # Standardization
+  # Standardisation
   # If the user selects a lipid-level feature (e.g. class, category), sample_identifier
-  # is added automatically so that each measurement is normalized independently.
+  # is added automatically so that each measurement is normalised independently.
   # If the user selects a sample-level feature (e.g. sample, sample_replicate),
   # sample_identifier is NOT added, preserving the intended pooling level.
   if (length(stdFeatures) > 0) {
     sampleVars <- c("sample", "sample_replicate",
-                    "sample_replicate_technical", "sample_identifier")
+      "sample_replicate_technical", "sample_identifier")
     hasSampleDim <- any(stdFeatures %in% sampleVars)
     groupVars <- if (hasSampleDim) {
       c("id", stdFeatures)
@@ -255,13 +253,13 @@ standardizeWithin <- function(data, input) {
       mutate(value = value / sum(value) * 100) %>%
       ungroup()
   }
-  
+
   # Base level subtraction
   if (input$baselineSample != "") {
     baseline <- data %>%
       filter(sample == input$baselineSample) %>%
       group_by(lipid) %>%
-      summarize(baseline = mean(value, na.rm = TRUE), .groups = "drop")
+      summarise(baseline = mean(value, na.rm = TRUE), .groups = "drop")
     data <- data %>%
       left_join(baseline, by = "lipid") %>%
       mutate(baseline = if_else(is.na(baseline), 0, baseline)) %>%
@@ -276,15 +274,14 @@ standardizeWithin <- function(data, input) {
 #' Used for "Show proportion of total (all classes)": every value becomes its
 #' share of the summed amount of all lipids in the same measurement (technical
 #' replicate). The total includes classes hidden by the class filters but
-#' respects all other filters. It replaces the standardization of the Data tab,
+#' respects all other filters. It replaces the standardisation of the Data tab,
 #' which would otherwise distort the total.
 #'
-#' @param data :: tibble. Filtered data (amounts, not standardized)
-#' @param allData :: tibble. The same data without the class filters
-#'
-#' @return tibble. data with value in percent of the total
+#' @param data tibble. Filtered data (amounts, not standardised).
+#' @param allData tibble. The same data without the class filters.
+#' @return tibble. Data with value in percent of the total.
 #' @export
-standardizeToTotal <- function(data, allData) {
+standardiseToTotal <- function(data, allData) {
   totals <- allData %>%
     group_by(id, sample_replicate_technical) %>%
     summarise(.total = sum(value, na.rm = TRUE), .groups = "drop")
@@ -295,37 +292,36 @@ standardizeToTotal <- function(data, allData) {
 }
 
 #' Create the data ready for plotting
-#' 
+#'
 #' Based on the aesthetic mappings.
 #'
-#' @param data :: tibble
-#' @param input :: list. Input list from shiny ui. Uses
-#' - summariseTechnicalReplicates :: boolean
-#' - aesX :: string
-#' - aesColor :: string
-#' - aesFacetCol :: string | ""
-#' - aesFacetRow :: string | ""
-#' 
-#' @return :: tibble. neat data
+#' @param data tibble. Data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - summariseTechnicalReplicates logical.
+#'   - aesX string.
+#'   - aesColour string.
+#'   - aesFacetCol string, may be "".
+#'   - aesFacetRow string, may be "".
+#' @return tibble. Neat data.
 #' @export
 createPlotData <- function(data, input) {
   # Averaging over the technical replicates
   if (input$summariseTechnicalReplicates) {
     data <- data %>%
       group_by_at(vars(-sample_identifier,
-                       -sample_replicate_technical,
-                       -value)) %>%
-      summarize(value = mean(value, na.rm = TRUE), .groups = "drop")
+        -sample_replicate_technical,
+        -value)) %>%
+      summarise(value = mean(value, na.rm = TRUE), .groups = "drop")
   }
-  
-  cols <- c("value", input$aesX, input$aesColor, input$aesFacetCol, input$aesFacetRow,
-            if_else(input$summariseTechnicalReplicates,
-                    "sample_replicate", "sample_replicate_technical"))
+
+  cols <- c("value", input$aesX, input$aesColour, input$aesFacetCol, input$aesFacetRow,
+    if_else(input$summariseTechnicalReplicates,
+      "sample_replicate", "sample_replicate_technical"))
   cols <- cols[cols != ""]
   cols <- unique(cols)
-  
-  data %>% 
-    group_by(!!!syms(cols[cols != "value"])) %>% 
+
+  data %>%
+    group_by(!!!syms(cols[cols != "value"])) %>%
     summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
 }
 
@@ -333,45 +329,43 @@ createPlotData <- function(data, input) {
 #'
 #' Values of 0 or below are removed, as they have no log2.
 #'
-#' @param data :: tibble. plotData
-#' @param input :: list. Input list from shiny ui. Uses
-#' - log2Transform :: logical
-#'
-#' @return tibble. log2 transformed data
+#' @param data tibble. Plot data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - log2Transform logical.
+#' @return tibble. Log2 transformed data.
 #' @export
 log2TransformIf <- function(data, input) {
   if (input$log2Transform) {
     data %>%
       filter(value > 0) %>%
       mutate(value = log2(value))
-  }  else {
+  } else {
     data
   }
 }
 
 #' Summarise the plot data
-#' 
-#' @param data tibble. plotData
-#' @param input :: list. Input list from shiny ui. Uses
-#' - aesX :: string
-#' - aesColor :: string
-#' - aesFacetCol :: string | ""
-#' - aesFacetRow :: string | ""
 #'
-#' @return tibble. data ready for summmary plots like barplots
+#' @param data tibble. Plot data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - aesX string.
+#'   - aesColour string.
+#'   - aesFacetCol string, may be "".
+#'   - aesFacetRow string, may be "".
+#' @return tibble. Data ready for summary plots like bar plots.
 #' @export
 summarisePlotData <- function(data, input) {
-  # t quantile for the 95% CI; undefined (NA) for groups with a single value
-  tQuantile <- function(N) {
-    out <- rep(NA_real_, length(N))
-    out[N > 1] <- stats::qt(1 - (0.05 / 2), N[N > 1] - 1)
+  # The t quantile for the 95% CI; undefined (NA) for groups with a single value
+  tQuantile <- function(n) {
+    out <- rep(NA_real_, length(n))
+    out[n > 1] <- stats::qt(1 - (0.05 / 2), n[n > 1] - 1)
     out
   }
 
-  cols <- c(input$aesX, input$aesColor, input$aesFacetCol, input$aesFacetRow)
+  cols <- c(input$aesX, input$aesColour, input$aesFacetCol, input$aesFacetRow)
   cols <- cols[cols != ""]
   cols <- unique(cols)
-  
+
   data %>%
     group_by(!!!syms(cols)) %>%
     summarise(
@@ -383,22 +377,18 @@ summarisePlotData <- function(data, input) {
       CI_upper = value + tQuantile(N) * SEM,
       .groups  = "drop") %>%
     mutate(
-      # amounts can't be negative, but means can be after baseline subtraction
+      # Amounts can't be negative, but means can be after baseline subtraction
       CI_lower = if_else(CI_lower < 0 & value >= 0, 0, CI_lower)
     )
 }
 
 # Significance Tests ####
 
-#' Pairwise t-tests
-#' 
-#' Because people like p-values and little stars.
+#' Pairwise t-tests, because people like p-values and little stars
 #'
-#' @param data tibble. a subset of the data
-#'
-#' @return
-#' A tidy representation of the significance
-#' test build with \code{broom::tidy}
+#' @param data tibble. A subset of the data.
+#' @return tibble. Tidy result of the test, built with \code{broom::tidy}.
+#' @noRd
 testPairwise <- function(data) {
   response <- data$value
   group    <- data$sample
@@ -409,18 +399,13 @@ testPairwise <- function(data) {
     broom::tidy()
 }
 
-#' Test all possible pairwise t-tests
-#' 
-#' Because people like p-values and little stars.
+#' Run all possible pairwise t-tests
 #'
-#' @param data tibble. The full dataset
-#' @param input :: list. Input list from shiny ui. Uses
-#' - aesX :: string
-#'
-#' @return :: tibble.
-#' A tidy representation of the significance
-#' tests build with \code{broom::tidy} combined
-#' into one tibble.
+#' @param data tibble. The full dataset.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - aesX string.
+#' @return tibble. Tidy results of all tests, built with \code{broom::tidy}.
+#' @noRd
 doAllPairwiseComparisons <- function(data, input) {
   emptyResult <- tibble(group1 = character(), group2 = character(), p.value = numeric())
   res <- data %>%

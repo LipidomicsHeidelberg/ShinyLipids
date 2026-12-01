@@ -14,10 +14,10 @@
 #' @importFrom graphics title
 #' @importFrom stats p.adjust pairwise.t.test sd
 #' @importFrom utils data
-#' 
+#'
 NULL
 
-# quiets concerns of R CMD CHECK re: the .'s that appear in pipelines
+# Quiets concerns of R CMD CHECK re: the .'s that appear in pipelines
 # and also names of tibble columns used in tidy evaluation / NSE.
 utils::globalVariables(
   c(".",

@@ -9,19 +9,18 @@ dtOptions <- list(
 
 
 #' Generate list of default options
-#' 
-#' When runninng the shiny app, create the global variable
-#' \code{defaultInput <- defaultInput()}. When running
-#' functions from ShinyLipids outside of the Shiny app,
-#' generate the input list normally created by the web interface
-#' with \code{input <- defaultInput()}.
 #'
-#' @return :: list. A list of default options to be assigned to \code{input}
+#' When running the shiny app, create the global variable
+#' \code{defaultInput <- defaultInput()}. When running functions from ShinyLipids
+#' outside of the shiny app, generate the input list normally created by the web
+#' interface with \code{input <- defaultInput()}.
+#'
+#' @return list. Default options to be assigned to \code{input}.
 #' @export
 defaultInput <- function() {
   list(
     aesX = "class",
-    aesColor = "sample",
+    aesColour = "sample",
     aesFacetCol = "",
     aesFacetRow = "",
     # Filtering
@@ -39,11 +38,11 @@ defaultInput <- function() {
     technicalReplicatesToRemove = NULL,
     imputeMissingAs0 = TRUE,
     log2Transform = FALSE,
-    # Standardization
+    # Standardisation
     summariseTechnicalReplicates = TRUE,
     baselineSample          = "",
-    standardizationFeatures = c(""),
-    standardizeWithinTechnicalReplicate = FALSE,
+    standardisationFeatures = c(""),
+    standardiseWithinTechnicalReplicate = FALSE,
     # Sample selection
     samplesToSelect = NULL,
     samplesToRemove = NULL,
@@ -57,16 +56,16 @@ defaultInput <- function() {
     mainHeight = 10,
     pcaWidth = 10,
     pcaHeight = 10,
-    # heatmap
+    # Heatmap
     heatWidth = 20,
     heatHeight = 10,
-    heatColor = "viridis",
+    heatColour = "viridis",
     heatLogScale = FALSE,
     heatLabSize = 9,
     # Dimensionality reduction
     pcaCrossValidationMethod = "none",
     pcaNumberPrincipalComponents = 4,
-    pcaCenter = TRUE,
+    pcaCentre = TRUE,
     pcaScale = TRUE,
     pcaLabels = FALSE,
     drawPcaConvexHull = TRUE,

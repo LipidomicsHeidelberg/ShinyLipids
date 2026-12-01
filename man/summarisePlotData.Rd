@@ -7,18 +7,18 @@
 summarisePlotData(data, input)
 }
 \arguments{
-\item{data}{tibble. plotData}
+\item{data}{tibble. Plot data.}
 
-\item{input}{:: list. Input list from shiny ui. Uses
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item aesX :: string
-\item aesColor :: string
-\item aesFacetCol :: string | ""
-\item aesFacetRow :: string | ""
+\item aesX string.
+\item aesColour string.
+\item aesFacetCol string, may be "".
+\item aesFacetRow string, may be "".
 }}
 }
 \value{
-tibble. data ready for summmary plots like barplots
+tibble. Data ready for summary plots like bar plots.
 }
 \description{
 Summarise the plot data

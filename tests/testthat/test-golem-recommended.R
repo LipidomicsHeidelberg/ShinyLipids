@@ -14,7 +14,8 @@ test_that("app server", {
 # Configure this test to fit your need
 if (interactive()) {
   test_that(
-    "app launches", {
+    "app launches",
+    {
       skip_on_cran()
       skip_on_ci()
       skip_on_travis()
@@ -22,7 +23,9 @@ if (interactive()) {
         "R",
         c(
           "-e",
+          # nolint start: line_length_linter.
           'path <- system.file("extdata/exampleDatabase.db", package = "ShinyLipids"); databaseConnection <- DBI::dbConnect(RSQLite::SQLite(), path); ShinyLipids::run_app(db = databaseConnection)'
+          # nolint end
         ),
         stdout = "myLog.txt",
         stderr = "myErr.txt"

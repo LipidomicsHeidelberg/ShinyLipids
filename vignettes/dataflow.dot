@@ -23,10 +23,10 @@ ui -> ip [color = black, label = 'user action']
 
 db -> metaData [label = 'collectMetadata']
 db -> rawData [label = 'collectRawData %>% imputeMissingIf %>% addLipidProperties']
-rawData -> filteredData [label = 'standardizeWithinTechnicalReplicatesIf %>% filterRawDataFor']
+rawData -> filteredData [label = 'standardiseWithinTechnicalReplicatesIf %>% filterRawDataFor']
 
 filteredData -> mainData [
-  label = 'standardizeWithin'
+  label = 'standardiseWithin'
 ]
 mainData -> plotData [
   label = 'createPlotData'

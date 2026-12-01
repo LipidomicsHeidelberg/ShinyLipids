@@ -13,31 +13,35 @@ createMainPlot(
 )
 }
 \arguments{
-\item{plotData}{:: tibble. Data for the plot, pass it from reactive plotData()}
+\item{plotData}{tibble. Data for the plot, from reactive plotData(). For
+\code{input$stackMode == "stack_percent_all"} its values must already be
+percent of the total (see \code{standardiseToTotal}).}
 
-\item{meanPlotData}{:: tibble. Data of means, pass from reactive meanPlotData()}
+\item{meanPlotData}{tibble. Means, from reactive meanPlotData().}
 
-\item{pairwiseComparisons}{:: tibble. Pairwise t-tests from pairwiseComparisons()}
+\item{pairwiseComparisons}{tibble. Pairwise t-tests from pairwiseComparisons().}
 
-\item{input}{:: list. Input list from shiny ui. Uses}
-
-\item{ranges}{:: list(x, y). Ranges of the plot zoom
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item aesX :: string.
-\item aesColor :: string.
-\item aesFacetCol :: string.
-\item aesFacetRow :: string.
-\item mainPlotAdditionalOptions :: character vector. Options:
-list("points", "bars", "mean", "values", "ind_values", "log",
-"N", "label", "swap", "free_y", "signif")
-\item errorbarType :: string. "None" | "SD" | "SEM" | "CI"
-\item summariseTechnicalReplicates :: boolean.
-\item standardizationFeatures :: character vector | NULL.
-\item standardizeWithinTechnicalReplicate :: boolean.
+\item aesX string.
+\item aesColour string.
+\item aesFacetCol string.
+\item aesFacetRow string.
+\item stackMode string.
+\item baselineSample string.
+\item mainPlotAdditionalOptions character vector. Options: "points", "bars",
+"mean", "values", "ind_values", "log", "N", "label", "swap", "free_y",
+"signif".
+\item errorbarType string. "None", "SD", "SEM" or "CI".
+\item summariseTechnicalReplicates logical.
+\item standardisationFeatures character vector or NULL.
+\item standardiseWithinTechnicalReplicate logical.
 }}
+
+\item{ranges}{list. x and y ranges of the plot zoom.}
 }
 \value{
-:: ggplot object
+ggplot. Main plot.
 }
 \description{
 Uses ggplot2.

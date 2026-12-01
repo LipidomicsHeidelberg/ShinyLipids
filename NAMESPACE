@@ -10,17 +10,18 @@ export(createHeatmap)
 export(createMainPlot)
 export(createPcaPrep)
 export(createPlotData)
-export(createQueryForID)
+export(createQueryForId)
 export(createWideData)
 export(defaultInput)
 export(filterRawDataFor)
 export(imputeMissingIf)
+export(log2TransformIf)
 export(mainTheme)
 export(parseDate)
 export(run_app)
-export(standardizeWithin)
-export(standardizeToTotal)
-export(standardizeWithinTechnicalReplicatesIf)
+export(standardiseToTotal)
+export(standardiseWithin)
+export(standardiseWithinTechnicalReplicatesIf)
 export(summarisePlotData)
 import(RSQLite)
 import(dplyr)
@@ -31,18 +32,26 @@ import(recipes)
 import(shiny)
 import(tidyr)
 importFrom(golem,with_golem_options)
-importFrom(grDevices,chull)
-importFrom(grDevices,colorRampPalette)
+importFrom(grDevices,
+  chull,
+  colorRampPalette
+)
 importFrom(graphics,title)
 importFrom(magrittr,"%>%")
-importFrom(plotly,ggplotly)
-importFrom(plotly,plotlyOutput)
-importFrom(plotly,renderPlotly)
+importFrom(plotly,
+  ggplotly,
+  plotlyOutput,
+  renderPlotly
+)
 importFrom(rlang,.data)
 importFrom(shiny,shinyApp)
-importFrom(stats,p.adjust)
-importFrom(stats,pairwise.t.test)
-importFrom(stats,qt)
-importFrom(stats,sd)
-importFrom(utils,data)
-importFrom(utils,write.csv)
+importFrom(stats,
+  p.adjust,
+  pairwise.t.test,
+  qt,
+  sd
+)
+importFrom(utils,
+  data,
+  write.csv
+)

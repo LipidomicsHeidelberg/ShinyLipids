@@ -2,19 +2,18 @@
 % Please edit documentation in R/data_processing.R
 \name{collectMetaData}
 \alias{collectMetaData}
-\title{Collect metadata from database}
+\title{Collect metadata from the database}
 \usage{
 collectMetaData(con)
 }
 \arguments{
-\item{con}{database connection object.
-Create one yourself with e.g.
+\item{con}{DBIConnection. Database connection, created with e.g.
 \code{DBI::dbConnect(RPostgres::Postgres(), ...)} or
-\code{DBI::dbConnect(RSQLite::SQLite(), "<data/exampleDatabase.db>")}}
+\code{DBI::dbConnect(RSQLite::SQLite(), "<data/exampleDatabase.db>")}.}
 }
 \value{
-tibble. Meta data
+tibble. Metadata.
 }
 \description{
-Collect metadata from database
+Collect metadata from the database
 }

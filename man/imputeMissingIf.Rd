@@ -7,17 +7,16 @@
 imputeMissingIf(data, input)
 }
 \arguments{
-\item{data}{:: tibble. rawData}
+\item{data}{tibble. Raw data.}
 
-\item{input}{:: list. Input list from shiny ui. Uses
+\item{input}{list. Input list from the shiny UI. Uses:
 \itemize{
-\item imputeMissingAs0 :: logical
+\item imputeMissingAs0 logical.
 }}
 }
 \value{
-tibble. imputed data
+tibble. Imputed data.
 }
 \description{
-Imputes if \code{input$imputeMissingAs0 == TRUE},
-else returns input data.
+Imputes if \code{input$imputeMissingAs0 == TRUE}, else returns the input data.
 }

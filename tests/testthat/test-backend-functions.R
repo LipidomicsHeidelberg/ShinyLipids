@@ -7,18 +7,18 @@ databaseConnection <- DBI::dbConnect(RSQLite::SQLite(), path)
 
 
 test_that("Example database exists", {
-  DBI::dbListTables(databaseConnection) %>% 
+  DBI::dbListTables(databaseConnection) %>%
     expect_length(2)
 })
 
 test_that("collectLipidClassOrder default return value exists", {
-  collectLipidClassOrder(databaseConnection) %>% 
+  collectLipidClassOrder(databaseConnection) %>%
     expect_length(48)
 })
 
 test_that("Example meta data exists", {
-    metaData <- collectMetaData(databaseConnection)
-    expect_equal(metaData$sample_from[[1]], "Harry Potter")
+  metaData <- collectMetaData(databaseConnection)
+  expect_equal(metaData$sample_from[[1]], "Harry Potter")
 })
 
 test_that("Example meta data exists", {
@@ -28,24 +28,25 @@ test_that("Example meta data exists", {
 
 
 test_that(
-  "Default data processing steps run until visualisation", {
+  "Default data processing steps run until visualisation",
+  {
     metaData <- collectMetaData(databaseConnection)
     rawData <- collectRawData(con = databaseConnection, id = 1)
-    
+
     plotData <- rawData %>%
-      imputeMissingIf(input) %>% 
-      addLipidProperties() %>% 
-      standardizeWithinTechnicalReplicatesIf(input) %>%
+      imputeMissingIf(input) %>%
+      addLipidProperties() %>%
+      standardiseWithinTechnicalReplicatesIf(input) %>%
       filterRawDataFor(input) %>%
-      standardizeWithin(input) %>%
+      standardiseWithin(input) %>%
       createPlotData(input)
-    
+
     meanPlotData <- summarisePlotData(plotData, input)
-    
+
     plt <- createMainPlot(plotData            = plotData,
-                          meanPlotData        = meanPlotData,
-                          pairwiseComparisons = NULL,
-                          input = input)
+      meanPlotData        = meanPlotData,
+      pairwiseComparisons = NULL,
+      input = input)
     expect_is(plt, "ggplot")
   }
 )

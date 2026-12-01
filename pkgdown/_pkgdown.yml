@@ -9,7 +9,7 @@ reference:
   - title: "Data processing"
     desc: |
       Functions that read in data from the database and process it.
-      This includes filtering, standardization and calculation of
+      This includes filtering, standardisation and calculation of
       summaries.
     contents:
       - collectMetaData
@@ -17,12 +17,13 @@ reference:
       - collectRawData
       - addLipidProperties
       - imputeMissingIf
-      - standardizeWithinTechnicalReplicatesIf
+      - standardiseWithinTechnicalReplicatesIf
       - filterRawDataFor
-      - standardizeWithin
+      - standardiseWithin
+      - standardiseToTotal
       - createPlotData
+      - log2TransformIf
       - summarisePlotData
-      - doAllPairwiseComparisons
       - createPcaPrep
       - createWideData
   - title: "Main user facing functions"
@@ -40,14 +41,8 @@ reference:
     desc: "Smaller helper utilities"
     contents:
       - defaultInput
-      - createQueryForID
-      - updateAllRangeInputs
-      - updateAllSelectizeInputs
-      - mainScale
+      - createQueryForId
       - parseDate
-      - testAllMoreThanOneReplicate
-      - filterIfNotNull
-      - testPairwise
 articles:
 - title: Using ShinyLipids
   contents:
