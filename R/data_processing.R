@@ -352,6 +352,7 @@ log2TransformIf <- function(data, input) {
 #'   - aesColour string.
 #'   - aesFacetCol string, may be "".
 #'   - aesFacetRow string, may be "".
+#'   - log2Transform logical.
 #' @return tibble. Data ready for summary plots like bar plots.
 #' @export
 summarisePlotData <- function(data, input) {
@@ -377,8 +378,8 @@ summarisePlotData <- function(data, input) {
       CI_upper = value + tQuantile(N) * SEM,
       .groups  = "drop") %>%
     mutate(
-      # Amounts can't be negative, but means can be after baseline subtraction
-      CI_lower = if_else(CI_lower < 0 & value >= 0, 0, CI_lower)
+      # Amounts can't be negative, but log2 values and means after baseline subtraction can be
+      CI_lower = if_else(!isTRUE(input$log2Transform) & CI_lower < 0 & value >= 0, 0, CI_lower)
     )
 }
 

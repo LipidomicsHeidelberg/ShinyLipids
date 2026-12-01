@@ -15,6 +15,7 @@ summarisePlotData(data, input)
 \item aesColour string.
 \item aesFacetCol string, may be "".
 \item aesFacetRow string, may be "".
+\item log2Transform logical.
 }}
 }
 \value{
