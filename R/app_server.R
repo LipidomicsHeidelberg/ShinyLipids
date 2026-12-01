@@ -219,6 +219,11 @@ app_server <- function(input, output, session) {
             <tr><td>Impute missing values as 0</td>
                 <td><code>NA → 0</code></td>
                 <td>Lipids not detected in a sample are set to 0 µM instead of being omitted. Affects means and standardization denominators.</td></tr>
+            <tr><td>Log2 transform amounts</td>
+                <td><code>log2(value)</code></td>
+                <td>Applied to each replicate after its lipids are summed, before means and t-tests. A difference of 1 means a 2-fold change.
+                    Values of 0 (also from <em>Impute missing values as 0</em>) have no log2 and are removed, so n can be smaller.
+                    Not available with a baseline sample, and only with the bar stacking <em>Side by side by amount</em>.</td></tr>
           </tbody>
         </table>
       ")
