@@ -36,6 +36,7 @@ percent of the total (see \code{standardiseToTotal}).}
 \item summariseTechnicalReplicates logical.
 \item standardisationFeatures character vector or NULL.
 \item standardiseWithinTechnicalReplicate logical.
+\item log2Transform logical.
 }}
 
 \item{ranges}{list. x and y ranges of the plot zoom.}

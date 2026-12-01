@@ -24,6 +24,7 @@
 #'   - summariseTechnicalReplicates logical.
 #'   - standardisationFeatures character vector or NULL.
 #'   - standardiseWithinTechnicalReplicate logical.
+#'   - log2Transform logical.
 #' @param ranges list. x and y ranges of the plot zoom.
 #' @return ggplot. Main plot.
 #' @export
@@ -126,7 +127,8 @@ createMainPlot <- function(plotData,
   # Log scale: stacking happens after the transformation, which would add up
   # log values, so stacked bars always use a linear scale.
   isLog     <- "log" %in% opts
-  useLog    <- isLog && !isStacked
+  isLog2    <- isTRUE(input$log2Transform)
+  useLog    <- isLog && !isStacked && !isLog2
   isSwapped <- "swap" %in% opts
 
   plt <- ggplot(plotData, aes(x = !!sym(input$aesX), y = value)) %>%
@@ -188,7 +190,7 @@ createMainPlot <- function(plotData,
   if (useLog) {
     yAxisName <- paste0(yAxisName, ", log1p scale")
   }
-  if (isTRUE(input$log2Transform)) {
+  if (isTRUE(isLog2)) {
     yAxisName   <- sub("mean amount", "mean log2 amount", yAxisName, fixed = TRUE)
     yAxisLabels <- scales::number_format()
   }
