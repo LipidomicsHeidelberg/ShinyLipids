@@ -43,11 +43,6 @@ defaultInput <- function() {
     baselineSample          = "",
     standardisationFeatures = c(""),
     standardiseWithinTechnicalReplicate = FALSE,
-    # Sample selection
-    samplesToSelect = NULL,
-    samplesToRemove = NULL,
-    replicatesToSelect = NULL,
-    replicatesToRemove = NULL,
     # Plotting, main plot
     errorbarType = "None",
     stackMode = "none",

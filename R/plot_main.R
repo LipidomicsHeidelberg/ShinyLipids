@@ -188,6 +188,10 @@ createMainPlot <- function(plotData,
   if (useLog) {
     yAxisName <- paste0(yAxisName, ", log1p scale")
   }
+  if (isTRUE(input$log2Transform)) {
+    yAxisName   <- sub("mean amount", "mean log2 amount", yAxisName, fixed = TRUE)
+    yAxisLabels <- scales::number_format()
+  }
   yAxisTransformation <- if (useLog) "log1p" else "identity"
 
   # Plot caption: explain N annotation if shown

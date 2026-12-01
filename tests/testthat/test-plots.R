@@ -124,7 +124,7 @@ test_that("Heatmap works with facets", {
   expect_is(plt, "ggplot")
 
   tmpInput <- input
-  input$aesFacetRow <- "category"
+  tmpInput$aesFacetRow <- "category"
 
   plt <- data %>%
     createPlotData(tmpInput) %>%
@@ -132,8 +132,8 @@ test_that("Heatmap works with facets", {
   expect_is(plt, "ggplot")
 
   tmpInput <- input
-  input$aesFacetRow <- "category"
-  input$aesFacetCol <- "func_cat"
+  tmpInput$aesFacetRow <- "category"
+  tmpInput$aesFacetCol <- "func_cat"
 
   plt <- data %>%
     createPlotData(tmpInput) %>%

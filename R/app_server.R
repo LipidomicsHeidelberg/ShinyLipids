@@ -738,7 +738,7 @@ app_server <- function(input, output, session) {
       filename = function() {
         tmp <- metaData() %>% filter(id == input$id) %>% select(title)
         tmp <- as.character(tmp) %>% gsub("[[:space:]]", "_", .)
-        paste0(Sys.Date(), "_", tmp, "pcaScoresPlot.rds")
+        paste0(Sys.Date(), "_", tmp, "_pcaLoadingsPlot.rds")
       },
       content = function(file) {
         saveRDS(pcaLoadingsPlot(), file)

@@ -33,10 +33,11 @@ test_that("Standardization within techincal replicates works and is optional", {
   tmpInput <- input
   tmpInput$standardiseWithinTechnicalReplicate <- FALSE
   expect_equal(datasets::iris, standardiseWithinTechnicalReplicatesIf(datasets::iris, tmpInput))
+  tmpInput$standardiseWithinTechnicalReplicate <- TRUE
   tibble(id = rep(1, 3),
     sample_replicate_technical = c("1Aa", "1Aa", "1Ab"),
     value = c(2, 18, 42)) %>%
-    standardiseWithinTechnicalReplicatesIf(input) %>%
+    standardiseWithinTechnicalReplicatesIf(tmpInput) %>%
     pull(value) %>%
     expect_equal(c(10, 90, 100))
 })
