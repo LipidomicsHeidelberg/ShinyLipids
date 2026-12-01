@@ -190,7 +190,7 @@ createMainPlot <- function(plotData,
   if (useLog) {
     yAxisName <- paste0(yAxisName, ", log1p scale")
   }
-  if (isTRUE(isLog2)) {
+  if (isLog2) {
     yAxisName   <- sub("mean amount", "mean log2 amount", yAxisName, fixed = TRUE)
     yAxisLabels <- scales::number_format()
   }
@@ -199,7 +199,8 @@ createMainPlot <- function(plotData,
   # Plot caption: explain N annotation if shown
   plotCaption <- c(
     if ("N" %in% opts && !isStacked) "n = number of samples per group",
-    if (isLog && isStacked) "log1p scale is not available for stacked bars"
+    if (isLog && isStacked) "log1p scale is not available for stacked bars",
+    if (isLog && isLog2) "log1p scale is not available together with log2"
   )
   plotCaption <- if (length(plotCaption) > 0) paste(plotCaption, collapse = "\n") else NULL
 
