@@ -73,11 +73,19 @@ app_server <- function(input, output, session) {
       ),
       need(
         input$aesX != "",
-        "Please select a feature to display on the x-axis"))
-
+        "Please select a feature to display on the x-axis"),
+      need(
+        !input$log2Transform || input$baselineSample == "",
+        "Log2 can't be combined with a baseline sample (Data tab)."
+      ),
+      need(
+        !input$log2Transform || input$stackMode == "none" ,
+        "Log2 only works with bar stacking 'Side by side by amount'.")
+      )
     data <- if (input$stackMode == "stack_percent_all") totalData() else mainData()
     data %>%
-      createPlotData(input)
+      createPlotData(input) %>%
+      log2TransformIf(input)
   })
 
   # * totalData ####

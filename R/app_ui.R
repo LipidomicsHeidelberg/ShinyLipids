@@ -195,6 +195,11 @@ uiSidebar <- function() {
                            label = "Impute missing values as 0",
                            value = defaultInput$imputeMissingAs0
                          ),
+                          checkboxInput(
+                           "log2Transform",
+                           label = "Log2 transform amounts",
+                           value = defaultInput$log2Transform
+                         ),
                          div(
                            style = "display: flex; justify-content: center; padding-top: 6px;",
                            actionButton(

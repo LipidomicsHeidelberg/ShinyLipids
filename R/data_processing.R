@@ -329,6 +329,26 @@ createPlotData <- function(data, input) {
     summarise(value = sum(value, na.rm = TRUE), .groups = "drop")
 }
 
+#' Log2 transform values
+#'
+#' Values of 0 or below are removed, as they have no log2.
+#'
+#' @param data :: tibble. plotData
+#' @param input :: list. Input list from shiny ui. Uses
+#' - log2Transform :: logical
+#'
+#' @return tibble. log2 transformed data
+#' @export
+log2TransformIf <- function(data, input) {
+  if (input$log2Transform) {
+    data %>%
+      filter(value > 0) %>%
+      mutate(value = log2(value))
+  }  else {
+    data
+  }
+}
+
 #' Summarise the plot data
 #' 
 #' @param data tibble. plotData
