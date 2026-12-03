@@ -331,14 +331,69 @@ test_that("The help of the Data tab explains log2", {
   expect_match(server, "<code>log2(value)</code>", fixed = TRUE)
 })
 
-# Known gaps ####
+# PCA ####
 
-test_that("PCA works when log2 removed values", {
-  skip("Not implemented yet: the removed values are NA in the PCA data")
-  tmpInput <- inputWith(log2Transform = TRUE)
-  wideData <- createWideData(plotDataFor(tmpInput), tmpInput)
-  expect_is(createPcaPrep(wideData, tmpInput), "recipe")
+test_that("Wide data drops dimensions with missing values only", {
+  data <- tibble(
+    sample = rep(c("A", "B"), each = 4),
+    sample_replicate = rep(c("A1", "A2", "B1", "B2"), each = 2),
+    class = rep(c("PC", "PE"), 4),
+    value = c(1, 2, 3, NA, 5, 6, 7, 8)
+  )
+  res <- createWideData(data, input)
+  expect_equal(names(res), c("sample", "sample_replicate", "PC"))
+  expect_equal(res$PC, c(1, 3, 5, 7))
+  # A missing row makes a gap as well
+  res <- createWideData(filter(data, !is.na(value)), input)
+  expect_equal(names(res), c("sample", "sample_replicate", "PC"))
 })
+
+test_that("Wide data without gaps is unchanged", {
+  tmpInput <- inputWith(log2Transform = FALSE)
+  plotData <- plotDataFor(tmpInput)
+  expect_equal(createWideData(plotData, tmpInput),
+    tidyr::pivot_wider(plotData, names_from = class, values_from = value))
+})
+
+test_that("PCA works when log2 or a missing imputation leaves gaps", {
+  cases <- list(
+    list(log2Transform = TRUE),
+    list(log2Transform = FALSE, imputeMissingAs0 = FALSE),
+    list(log2Transform = TRUE, aesX = "lipid")
+  )
+  for (case in cases) {
+    tmpInput <- do.call(inputWith, case)
+    plotData <- plotDataFor(tmpInput)
+    wideData <- createWideData(plotData, tmpInput)
+    # The example data has gaps in each case
+    expect_lt(ncol(wideData), n_distinct(plotData[[tmpInput$aesX]]) + 2)
+    expect_false(anyNA(wideData))
+    pcaPrep <- createPcaPrep(wideData, tmpInput)
+    expect_is(pcaPrep, "recipe")
+    pcaTidy <- tidy(pcaPrep, id = "pca")
+    expect_is(ggplotGrob(createPcaScoresPlot(juice(pcaPrep), pcaTidy, tmpInput)), "gtable")
+    expect_is(ggplotGrob(createPcaLoadingsPlot(pcaTidy, tmpInput)), "gtable")
+  }
+})
+
+test_that("The PCA explains why it needs 2 complete features", {
+  testLog2Server({
+    do.call(session$setInputs, c(list(id = 1), defaultInput()))
+    session$setInputs(log2Transform = TRUE)
+    expect_is(ggplotGrob(pcaScoresPlot()), "gtable")
+    expect_false("PA O-" %in% names(wideData()))
+
+    # PA O- has gaps, so only PC is left
+    session$setInputs(lipidClassToSelect = c("PA O-", "PC"))
+    expect_error(wideData(), "Fewer than 2 features", class = "validation")
+
+    session$setInputs(lipidClassToSelect = c("PA O-", "PC", "PE"))
+    expect_equal(sum(vapply(wideData(), is.numeric, logical(1))), 2)
+    expect_is(ggplotGrob(pcaScoresPlot()), "gtable")
+  })
+})
+
+# Known gaps ####
 
 test_that("The heatmap shows log2 in its label and ignores its log1p scale", {
   skip("Not implemented yet: the heatmap doesn't know about log2")

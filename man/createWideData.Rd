@@ -19,5 +19,6 @@ tibble. Wide data.
 }
 \description{
 Create data in wide format for dimensionality reduction workflows with
-tidymodels.
+tidymodels. Dimensions with missing values are removed, because a PCA needs
+complete data.
 }

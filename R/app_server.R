@@ -552,7 +552,12 @@ app_server <- function(input, output, session) {
       need(length(unique(plotData()[[input$aesX]])) > 1,
         "Not enough datapoints to perform PCA")
     )
-    createWideData(plotData = plotData(), input)
+    wide <- createWideData(plotData = plotData(), input)
+    validate(need(
+      sum(vapply(wide, is.numeric, logical(1))) >= 2,
+      "Fewer than 2 features are measured in every replicate, so the PCA can't be drawn."
+    ))
+    wide
   })
 
   # ** pcaPrep ####

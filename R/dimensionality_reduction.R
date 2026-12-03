@@ -1,7 +1,8 @@
 #' Create wide data
 #'
 #' Create data in wide format for dimensionality reduction workflows with
-#' tidymodels.
+#' tidymodels. Dimensions with missing values are removed, because a PCA needs
+#' complete data.
 #'
 #' @param plotData tibble. Plot data.
 #' @param input list. Input list from the shiny UI. Uses:
@@ -12,7 +13,8 @@ createWideData <- function(plotData,
                            input) {
   plotData %>%
     pivot_wider(names_from = input$aesX,
-      values_from = value)
+      values_from = value) %>%
+    select(where(~ !anyNA(.x)))
 }
 
 #' Add a scaling step to a recipe if requested
