@@ -174,8 +174,11 @@ createPcaScoresPlot <- function(pcaJuice, pcaTidy, input) {
 #' @return ggplot. Bar plot.
 #' @noRd
 pcaPlotPercentVariation <- function(pcaPrep, input) {
-  sdev <- pcaPrep$steps[[3]]$res$sdev
-  sdev <- sdev[1:input$pcaNumberPrincipalComponents]
+  # The PCA step comes after the optional scaling and centring steps
+  isPcaStep <- vapply(pcaPrep$steps, inherits, logical(1), what = "step_pca")
+  sdev <- pcaPrep$steps[isPcaStep][[1]]$res$sdev
+  # There can be fewer components than selected on the slider
+  sdev <- sdev[seq_len(min(length(sdev), input$pcaNumberPrincipalComponents))]
   percentVariation <- sdev^2 / sum(sdev^2)
 
   tibble(

@@ -393,6 +393,29 @@ test_that("The PCA explains why it needs 2 complete features", {
   })
 })
 
+test_that("The variance plot shows only the components that exist", {
+  data <- tibble(
+    sample = rep(c("A", "B"), each = 3),
+    sample_replicate = paste0("r", 1:6),
+    PC = c(1, 2, 3, 5, 6, 8),
+    PE = c(2, 1, 4, 3, 7, 6)
+  )
+  # 4 components selected, but 2 features only give 2
+  for (centreAndScale in c(TRUE, FALSE)) {
+    tmpInput <- inputWith(pcaNumberPrincipalComponents = 4,
+      pcaCentre = centreAndScale, pcaScale = centreAndScale)
+    plt <- pcaPlotPercentVariation(createPcaPrep(data, tmpInput), tmpInput)
+    expect_equal(as.character(plt$data$component), c("PC1", "PC2"))
+    expect_equal(sum(plt$data$percentVar), 1)
+    expect_silent(ggplotGrob(plt))
+  }
+
+  # Fewer components selected than exist
+  tmpInput <- inputWith(pcaNumberPrincipalComponents = 1)
+  plt <- pcaPlotPercentVariation(createPcaPrep(data, tmpInput), tmpInput)
+  expect_equal(as.character(plt$data$component), "PC1")
+})
+
 # Known gaps ####
 
 test_that("The heatmap shows log2 in its label and ignores its log1p scale", {

@@ -526,12 +526,13 @@ app_server <- function(input, output, session) {
 
   # ** Updating pca-options ####
   # Update the number of principal components,
-  # they should not exceed the dimensions of the data
+  # they should not exceed the number of replicates or features
   observe({
     req(wideData())
+    nFeatures <- sum(vapply(wideData(), is.numeric, logical(1)))
     updateSliderInput(session,
       "pcaNumberPrincipalComponents",
-      max = min(dim(wideData())))
+      max = min(nrow(wideData()), nFeatures))
   })
 
   # ** Data for dimensionality reduction ####
