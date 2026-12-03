@@ -22,6 +22,7 @@ createHeatmap(plotData, input)
 \item heatColour string. One of "viridis", "magma", "plasma", "inferno",
 "cividis".
 \item heatLogScale logical.
+\item log2Transform logical.
 }}
 }
 \value{

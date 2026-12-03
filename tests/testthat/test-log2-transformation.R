@@ -416,13 +416,44 @@ test_that("The variance plot shows only the components that exist", {
   expect_equal(as.character(plt$data$component), "PC1")
 })
 
-# Known gaps ####
+# Heatmap ####
+
+heatmapFor <- function(...) {
+  tmpInput <- inputWith(...)
+  createHeatmap(summarisePlotData(plotDataFor(tmpInput), tmpInput), tmpInput)
+}
 
 test_that("The heatmap shows log2 in its label and ignores its log1p scale", {
-  skip("Not implemented yet: the heatmap doesn't know about log2")
-  tmpInput <- inputWith(log2Transform = TRUE, heatLogScale = TRUE)
+  meanData <- summarisePlotData(plotDataFor(inputWith(log2Transform = TRUE)),
+    inputWith(log2Transform = TRUE))
+  # Some means are below -1, where log1p is undefined
+  expect_true(any(meanData$value < -1))
+
+  plt <- heatmapFor(log2Transform = TRUE, heatLogScale = TRUE)
+  expect_equal(plt$labels$fill, "mean log2 amount [ µM ]")
+  expect_equal(plt$data$value, meanData$value)
+  expect_false(anyNA(plt$data$value))
+  expect_equal(plt$labels$caption, "Logarithmic colorscale is not available together with log2")
+  expect_is(ggplotGrob(plt), "gtable")
+})
+
+test_that("The heatmap label and caption match the log2 option", {
+  plt <- heatmapFor(log2Transform = TRUE)
+  expect_equal(plt$labels$fill, "mean log2 amount [ µM ]")
+  expect_null(plt$labels$caption)
+
+  plt <- heatmapFor(log2Transform = TRUE, standardisationFeatures = "sample_replicate")
+  expect_equal(plt$labels$fill, "mean log2 amount [ Mol % ]")
+
+  plt <- heatmapFor(log2Transform = FALSE)
+  expect_equal(plt$labels$fill, "amount [ µM ]")
+  expect_null(plt$labels$caption)
+
+  # Without log2 the logarithmic colorscale still works
+  tmpInput <- inputWith(log2Transform = FALSE, heatLogScale = TRUE)
   meanData <- summarisePlotData(plotDataFor(tmpInput), tmpInput)
   plt <- createHeatmap(meanData, tmpInput)
-  expect_match(plt$labels$fill, "log2")
-  expect_false(anyNA(plt$data$value))
+  expect_equal(plt$labels$fill, "log1p amount [ µM ]")
+  expect_equal(plt$data$value, log1p(meanData$value))
+  expect_null(plt$labels$caption)
 })

@@ -13,6 +13,7 @@
 #'   - heatColour string. One of "viridis", "magma", "plasma", "inferno",
 #'     "cividis".
 #'   - heatLogScale logical.
+#'   - log2Transform logical.
 #' @return ggplot. Heatmap.
 #' @export
 createHeatmap <- function(plotData, input) {
@@ -30,6 +31,8 @@ createHeatmap <- function(plotData, input) {
     aesFacetRow <- ""
   }
 
+  isLog2 <- isTRUE(input$log2Transform)
+
   # Name of the colour scale: proportion of total, standardised or plain amounts
   if (identical(input$stackMode, "stack_percent_all")) {
     fillName <- "proportion of total (all classes) [ % ]"
@@ -39,9 +42,12 @@ createHeatmap <- function(plotData, input) {
   } else {
     fillName <- "amount [ \u00b5M ]"
   }
-  if (input$heatLogScale) {
+  if (input$heatLogScale && !isLog2) {
     plotData$value <- log1p(plotData$value)
     fillName <- paste("log1p", fillName)
+  }
+  if (isLog2) {
+    fillName <- paste("mean log2", fillName)
   }
 
   plt <- ggplot(plotData) +
@@ -66,6 +72,10 @@ createHeatmap <- function(plotData, input) {
       x    = input$aesX,
       fill = fillName
     )
+
+  if (input$heatLogScale && isLog2) {
+    plt <- plt + labs(caption = "Logarithmic colorscale is not available together with log2")
+  }
 
   if (aesFacetCol != "" && aesFacetRow != "") {
     plt <- plt +
