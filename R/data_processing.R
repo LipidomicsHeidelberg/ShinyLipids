@@ -51,6 +51,31 @@ createQueryForId <- function(datasetId) {
   if (length(id) != 1L || is.na(id)) stop("Invalid dataset ID")
   paste("SELECT * FROM data2", "WHERE id =", id)
 }
+
+#' Dataset granted by a share token
+#'
+#' Asks the Flask app to check the token, so the signing key stays out of R.
+#'
+#' @param token string. Token from the share link.
+#' @param endpoint string. Local Flask address that checks tokens.
+#' @return integer. Dataset ID, or NULL if the token grants nothing.
+#' @noRd
+resolveShareToken <- function(token,
+                              endpoint = "http://127.0.0.1:8000/share-dataset") {
+  if (!is.character(token) || length(token) != 1L ||
+        !grepl("^[A-Za-z0-9._-]+$", token)) {
+    return(NULL)
+  }
+  reply <- tryCatch(
+    suppressWarnings(readLines(paste0(endpoint, "?token=", token), warn = FALSE)),
+    error = function(e) NULL
+  )
+  if (length(reply) != 1L || !grepl("^[0-9]+$", reply)) {
+    return(NULL)
+  }
+  as.integer(reply)
+}
+
 #' Collect raw data from the database
 #'
 #' @param id numeric. ID of the dataset to collect.

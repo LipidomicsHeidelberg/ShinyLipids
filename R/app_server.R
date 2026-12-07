@@ -6,12 +6,19 @@
 #' @noRd
 app_server <- function(input, output, session) {
   # Share link mode ####
-  # Read URL parameters once at session start
-  .query         <- isolate(parseQueryString(session$clientData$url_search))
-  .shareMode    <- isTRUE(.query[["shared"]] == "1")
-  .shareDataset <- if (!is.null(.query[["dataset"]])) as.integer(.query[["dataset"]]) else NULL
+  # The mode is set by how the app was started (share_app.R), never by the browser
+  .shareOnly    <- isTRUE(golem::get_golem_options("shareOnly"))
+  .shareDataset <- NULL
 
-  if (.shareMode && !is.null(.shareDataset)) {
+  if (.shareOnly) {
+    .query        <- isolate(parseQueryString(session$clientData$url_search))
+    .shareDataset <- resolveShareToken(.query[["token"]])
+    # Without a valid token, end the session before any data is loaded
+    if (is.null(.shareDataset)) {
+      session$close()
+      return(invisible(NULL))
+    }
+
     # Auto-select the dataset once metadata is loaded
     observe({
       choices <- metaData()$id
@@ -36,13 +43,16 @@ app_server <- function(input, output, session) {
   # Data ####
   # * Metadata / list of data sets ####
   metaData <- reactive({
-    collectMetaData(databaseConnection)
+    allMetaData <- collectMetaData(databaseConnection)
+    if (.shareOnly) filter(allMetaData, id == .shareDataset) else allMetaData
   })
 
   # * rawData ####
   rawData <- reactive({
-    validate(need(input$id, "Please select a dataset first."))
-    collectRawData(id = input$id, con = databaseConnection) %>%
+    # Share visitors always get their own dataset, whatever the browser sends
+    datasetId <- if (.shareOnly) .shareDataset else input$id
+    validate(need(datasetId, "Please select a dataset first."))
+    collectRawData(id = datasetId, con = databaseConnection) %>%
       imputeMissingIf(input) %>%
       addLipidProperties(lipidClassOrder = collectLipidClassOrder(databaseConnection))
   })
