@@ -8,7 +8,7 @@ options(shiny.autoload.r = FALSE, shiny.sanitize.errors = TRUE)
 
 # local() keeps the contents of the secrets file out of the app's variables
 databaseConnection <- local({
-  env <- readLines("/home/ubuntu/03_flask/.env")
+  env <- readLines("/etc/shinylipids/db.env")
   value <- function(key) {
     pattern <- paste0("^", key, "=")
     sub(pattern, "", grep(pattern, env, value = TRUE))

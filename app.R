@@ -23,8 +23,8 @@ options(shiny.autoload.r = FALSE)
 # path <- "inst/extdata/Sqlite.db"
 # databaseConnection <- DBI::dbConnect(RSQLite::SQLite(), path)
 
-# Server database (reads user + password from .env)
-envFile <- "/home/ubuntu/03_flask/.env"
+# Server database: ShinyLipids' own read-only login, nothing else
+envFile <- "/etc/shinylipids/db.env"
 if (file.exists(envFile)) {
   env <- readLines(envFile)
   dbUser <- sub("DB_USERNAME=", "", grep("^DB_USERNAME=", env, value = TRUE))
