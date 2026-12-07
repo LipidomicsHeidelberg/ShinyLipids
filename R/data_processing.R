@@ -46,9 +46,11 @@ collectLipidClassOrder <- function(con) {
 #' @return string. SQL query.
 #' @export
 createQueryForId <- function(datasetId) {
-  paste("SELECT * FROM data2", "WHERE id =", datasetId)
+  # The ID comes from the browser, so only a single whole number may reach the SQL
+  id <- suppressWarnings(as.integer(datasetId))
+  if (length(id) != 1L || is.na(id)) stop("Invalid dataset ID")
+  paste("SELECT * FROM data2", "WHERE id =", id)
 }
-
 #' Collect raw data from the database
 #'
 #' @param id numeric. ID of the dataset to collect.
