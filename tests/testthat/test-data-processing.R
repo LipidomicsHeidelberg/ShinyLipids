@@ -82,3 +82,12 @@ test_that("Pairwise t-tests didn't change", {
   doAllPairwiseComparisons(plotData, input) %>%
     expect_silent()
 })
+
+test_that("data functions also work with a connection pool", {
+  skip_if_not_installed("pool")
+  dbPool <- pool::dbPool(RSQLite::SQLite(), dbname = path)
+  on.exit(pool::poolClose(dbPool))
+  expect_s3_class(collectMetaData(dbPool), "data.frame")
+  expect_gt(nrow(collectRawData(id = 1, con = dbPool)), 0)
+  expect_type(collectLipidClassOrder(dbPool), "character")
+})
