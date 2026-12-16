@@ -38,6 +38,8 @@ defaultInput <- function() {
     technicalReplicatesToRemove = NULL,
     imputeMissingAs0 = TRUE,
     log2Transform = FALSE,
+    minReplicates = 1,
+    replicateCountMode = "anySample",
     # Standardisation
     summariseTechnicalReplicates = TRUE,
     baselineSample          = "",

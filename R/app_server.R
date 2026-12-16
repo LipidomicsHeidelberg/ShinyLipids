@@ -60,7 +60,8 @@ app_server <- function(input, output, session) {
   # * filteredData ####
   filteredData <- reactive({
     rawData() %>%
-      filterRawDataFor(input)
+      filterRawDataFor(input) %>%
+      filterByReplicateCount(input)
   })
 
   # * mainData ####
@@ -106,7 +107,8 @@ app_server <- function(input, output, session) {
 
   # * totalData ####
   # "Show proportion of total": every measurement as % of all its lipids,
-  # including classes hidden by the class filters (other filters still apply)
+  # including classes hidden by the class filters (other filters, also the
+  # replicate count filter, still apply)
   totalData <- reactive({
     filterInputs <- c("categoryToSelect", "functionalCategoryToSelect",
       "filterLengthRange", "filterDoubleBondsRange", "filterOhRange",
@@ -114,8 +116,11 @@ app_server <- function(input, output, session) {
       "replicatesToSelect", "replicatesToRemove",
       "technicalReplicatesToRemove")
     withoutClassFilters <- lapply(setNames(nm = filterInputs), function(name) input[[name]])
+    allClasses <- rawData() %>%
+      filterRawDataFor(withoutClassFilters) %>%
+      filterByReplicateCount(input)
     filteredData() %>%
-      standardiseToTotal(filterRawDataFor(rawData(), withoutClassFilters))
+      standardiseToTotal(allClasses)
   })
 
   # * meanPlotData ####
@@ -234,6 +239,15 @@ app_server <- function(input, output, session) {
                 <td>Applied to each replicate after its lipids are summed, before means and t-tests. A difference of 1 means a 2-fold change.
                     Values of 0 (also from <em>Impute missing values as 0</em>) have no log2 and are removed, so n can be smaller.
                     Not available with a baseline sample, and only with the bar stacking <em>Side by side by amount</em>.</td></tr>
+            <tr><th colspan='3' style='background:#f5f5f5;'>Replicate filter</th></tr>
+            <tr><td>Minimum replicates per lipid</td>
+                <td><code>n_distinct(replicates with value &gt; 0) ≥ n</code></td>
+                <td>A sample passes when the lipid is detected (value above 0) in at least n of its replicates. 1 keeps every measured lipid.
+                    Counted after the sample and replicate filters, so only the selected replicates count.</td></tr>
+            <tr><td>Count replicates</td>
+                <td><em>In at least one sample</em> / <em>In every sample</em></td>
+                <td><em>In at least one sample</em> keeps a lipid when one sample passes, so lipids found under only one condition stay.
+                    <em>In every sample</em> keeps it only when all selected samples pass.</td></tr>
           </tbody>
         </table>
       ")

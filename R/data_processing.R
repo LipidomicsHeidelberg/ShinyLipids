@@ -245,6 +245,37 @@ filterRawDataFor <- function(rawData, input) {
     )
 }
 
+#' Keep lipids detected in enough replicates
+#'
+#' A lipid counts as detected in a replicate when its value is above 0.
+#' A sample passes when the lipid is detected in at least
+#' \code{input$minReplicates} of its replicates.
+#'
+#' @param data tibble. Filtered data.
+#' @param input list. Input list from the shiny UI. Uses:
+#'   - minReplicates numeric.
+#'   - replicateCountMode string. "anySample" keeps lipids where at least
+#'     one sample passes, "everySample" keeps lipids where every sample passes.
+#' @return tibble. Data with only the lipids that pass.
+#' @export
+filterByReplicateCount <- function(data, input) {
+  nSamples <- n_distinct(data$sample)
+
+  samplesPassing <- data %>%
+    filter(value > 0) %>%
+    group_by(lipid, sample) %>%
+    summarise(nReplicates = n_distinct(sample_replicate), .groups = "drop") %>%
+    filter(nReplicates >= input$minReplicates)
+
+  samplesRequired <- if (input$replicateCountMode == "everySample") nSamples else 1
+
+  lipidsToKeep <- samplesPassing %>%
+    count(lipid, name = "nSamplesPassing") %>%
+    filter(nSamplesPassing >= samplesRequired)
+
+  data %>%
+    semi_join(lipidsToKeep, by = "lipid")
+}
 
 #' Standardise raw data
 #'

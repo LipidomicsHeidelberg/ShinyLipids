@@ -218,6 +218,22 @@ uiSidebar <- function() {
           label = "Log2 transform amounts",
           value = defaultInput$log2Transform
         ),
+        numericInput(
+          "minReplicates",
+          label = "Minimum replicates per lipid",
+          value = defaultInput$minReplicates,
+          min = 1,
+          step = 1
+        ),
+        selectInput(
+          "replicateCountMode",
+          label = "Count replicates",
+          choices = c(
+            "In at least one sample" = "anySample",
+            "In every sample" = "everySample"
+          ),
+          selected = defaultInput$replicateCountMode
+        ),
         div(
           style = "display: flex; justify-content: center; padding-top: 6px;",
           actionButton(
