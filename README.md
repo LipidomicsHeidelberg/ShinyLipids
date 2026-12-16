@@ -48,7 +48,7 @@ ShinyLipids::run_app(db = databaseConnection)
 
 `ShinyLipids` loads the data from a database or a database-dump file as
 in the example above (`exampleDatabase.db`). This database needs to
-contain at least the two tables **id\_info** and **data2** [1]. Of
+contain at least the two tables **id_info** and **data2** [^1]. Of
 course, you might not have your data in a database or database-dump
 file. To get your tabular data (preferably *.csv*) into such a file, you
 can use a little helper function in `ShinyLipids`, which you can run
@@ -76,43 +76,43 @@ ShinyLipids::run_app(db = databaseConnection)
 
 ### What should my tables look like?
 
-**id\_info**
+**id_info**
 
 This is `myMetadata.csv` in the previous example. Not all columns are
 needed but `id` and `title` are essential.
 
-| Column            | Description                         |
-|:------------------|-------------------------------------|
-| id                | whole number: unique id per dataset |
-| title             | text: title of dataset              |
-| date\_upload      | text: YYYY-MM-DD                    |
-| status            | text: e.g. in progress              |
-| sample\_from      | text: owner of sample               |
-| date\_sample      | text: YYYY-MM-DD                    |
-| extracted\_by     | text: name                          |
-| date\_extraction  | text: YYYY-MM-DD                    |
-| measured\_by      | text: name                          |
-| date\_measured    | text: YYYY-MM-DD                    |
-| distinct\_samples | whole number: n of samples          |
-| data\_lines       | whole number: n of datapoints       |
-| file              | text: name of raw datafile          |
-| instruments       | text: instruments                   |
+| Column           | Description                         |
+|:-----------------|-------------------------------------|
+| id               | whole number: unique id per dataset |
+| title            | text: title of dataset              |
+| date_upload      | text: YYYY-MM-DD                    |
+| status           | text: e.g. in progress              |
+| sample_from      | text: owner of sample               |
+| date_sample      | text: YYYY-MM-DD                    |
+| extracted_by     | text: name                          |
+| date_extraction  | text: YYYY-MM-DD                    |
+| measured_by      | text: name                          |
+| date_measured    | text: YYYY-MM-DD                    |
+| distinct_samples | whole number: n of samples          |
+| data_lines       | whole number: n of datapoints       |
+| file             | text: name of raw datafile          |
+| instruments      | text: instruments                   |
 
 **data2**
 
 This is `myDataset.csv`.
 
-| Column                       | Description                      |
-|:-----------------------------|----------------------------------|
-| id                           | whole number: matches metadata   |
-| lipid                        | text: format: “Cer 34:1;2”       |
-| value                        | number: (assumed to be µM)       |
-| category                     | text: e.g. SP                    |
-| func\_cat                    | text: e.g. SP                    |
-| sample\_identifier           | text: e.g. “1Aa”                 |
-| sample                       | text: e.g. “1 - 0min Stim”       |
-| sample\_replicate            | text: e.g. “1 - 0min Stim\_A”    |
-| sample\_replicate\_technical | text: e.g. “1 - 0min Stim\_A\_a” |
+| Column                     | Description                    |
+|:---------------------------|--------------------------------|
+| id                         | whole number: matches metadata |
+| lipid                      | text: format: “Cer 34:1;2”     |
+| value                      | number: (assumed to be µM)     |
+| category                   | text: e.g. SP                  |
+| func_cat                   | text: e.g. SP                  |
+| sample_identifier          | text: e.g. “1Aa”               |
+| sample                     | text: e.g. “1 - 0min Stim”     |
+| sample_replicate           | text: e.g. “1 - 0min Stim_A”   |
+| sample_replicate_technical | text: e.g. “1 - 0min Stim_A_a” |
 
 The lipid column should uniquely identify each measured lipid. If you
 use the nomenclature proposed by Liebisch et al.
@@ -123,7 +123,7 @@ hydroxylation etc.). The value is expected to be in µM. Using different
 units works but the axis labels will still read µM.
 
 Optionally, your database can contain a table named
-“LIPID\_CLASS\_ORDER\_COMPLETE” with a numeric *class\_order* column
+“LIPID_CLASS_ORDER_COMPLETE” with a numeric *class_order* column
 associated with a *class* column.
 
 ## For advanced use
@@ -157,4 +157,4 @@ Please note that the ‘ShinyLipids’ project is released with a
 [Contributor Code of Conduct](.github/CODE_OF_CONDUCT.md). By
 contributing to this project, you agree to abide by its terms.
 
-[1] the naming is due to back-end compatibility
+[^1]: the naming is due to back-end compatibility
