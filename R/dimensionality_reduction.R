@@ -177,12 +177,15 @@ pcaPlotPercentVariation <- function(pcaPrep, input) {
   # The PCA step comes after the optional scaling and centring steps
   isPcaStep <- vapply(pcaPrep$steps, inherits, logical(1), what = "step_pca")
   sdev <- pcaPrep$steps[isPcaStep][[1]]$res$sdev
-  # There can be fewer components than selected on the slider
-  sdev <- sdev[seq_len(min(length(sdev), input$pcaNumberPrincipalComponents))]
+  # Share of all variation, calculated before only the selected components are kept
   percentVariation <- sdev^2 / sum(sdev^2)
+  # There can be fewer components than selected on the slider
+  percentVariation <- percentVariation[
+    seq_len(min(length(percentVariation), input$pcaNumberPrincipalComponents))
+  ]
 
   tibble(
-    component = fct_inorder(paste0("PC", seq_along(sdev))),
+    component = fct_inorder(paste0("PC", seq_along(percentVariation))),
     percentVar = percentVariation # Use cumsum() to find cumulative, if you prefer
   ) %>%
     ggplot(aes(component, percentVar)) +

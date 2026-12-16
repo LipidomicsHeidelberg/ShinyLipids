@@ -412,8 +412,14 @@ test_that("The variance plot shows only the components that exist", {
 
   # Fewer components selected than exist
   tmpInput <- inputWith(pcaNumberPrincipalComponents = 1)
-  plt <- pcaPlotPercentVariation(createPcaPrep(data, tmpInput), tmpInput)
+  pcaPrep <- createPcaPrep(data, tmpInput)
+  plt <- pcaPlotPercentVariation(pcaPrep, tmpInput)
   expect_equal(as.character(plt$data$component), "PC1")
+  # The share is of all variation, not only of the components shown
+  isPcaStep <- vapply(pcaPrep$steps, inherits, logical(1), what = "step_pca")
+  sdev <- pcaPrep$steps[isPcaStep][[1]]$res$sdev
+  expect_lt(plt$data$percentVar, 1)
+  expect_equal(plt$data$percentVar, sdev[1]^2 / sum(sdev^2))
 })
 
 # Heatmap ####
