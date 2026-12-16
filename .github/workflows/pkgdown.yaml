@@ -4,7 +4,7 @@ on:
       - main
       - master
     tags:
-      -'*'
+      - '*'
 
 name: pkgdown
 
