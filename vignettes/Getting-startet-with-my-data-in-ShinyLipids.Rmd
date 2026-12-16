@@ -1,10 +1,10 @@
 ---
-title: "Getting startet with your data in ShinyLipids"
+title: "Getting started with your data in ShinyLipids"
 description: >
   Learn how to get your very own data into ShinyLipids.
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting startet with your data in ShinyLipids}
+  %\VignetteIndexEntry{Getting started with your data in ShinyLipids}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -24,18 +24,18 @@ example dataset. This article assumes that you already
 installed ShinyLipids with
 
 ```{r inst-sl, eval=FALSE}
-devtools::install_github("jannikbuhr/ShinyLipids")
+remotes::install_github("LipidomicsHeidelberg/ShinyLipids")
 ```
 
-If this is the case, go ahead an run
+If this is the case, go ahead and run
 
 ```{r load-example, eval = FALSE}
 path <- system.file("extdata/exampleDatabase.db", package = "ShinyLipids")
 databaseConnection <- DBI::dbConnect(RSQLite::SQLite(), path)
 ```
 
-To specify the datbase connection to the example
-database dump file. You are now ready to start exploring
+to connect to the example
+database-dump file. You are now ready to start exploring
 ShinyLipids with
 
 ```{r run-ex-sl, eval = FALSE}
@@ -45,8 +45,71 @@ ShinyLipids::run_app(db = databaseConnection)
 
 # Loading in your own data
 
-TODO
+ShinyLipids reads your data from a database or a database-dump file,
+like the example above. It needs two tables:
+
+- **id_info**: one row per dataset, with at least an `id` and a `title`.
+- **data2**: one row per measured value, for example the amount of one
+  lipid in one technical replicate.
+
+The columns each table needs are listed on the home page under
+[What should my tables look like?](../index.html#tables).
+
+Your data is probably in two tables like these, saved as _.csv_ files.
+Read them into R and turn them into a database-dump file with
+`ShinyLipids::createDatabase`:
+
+```{r create-db, eval = FALSE}
+path <- "path/to/your/data.db"
+myMetadata <- readr::read_csv("myMetadata.csv")
+myDataset <- readr::read_csv("myDataset.csv")
+ShinyLipids::createDatabase(path = path, myMetadata, myDataset)
+```
+
+Replace `"path/to/your/data.db"` with where the file should be saved.
+You only need to do this once. From then on, connect to the file and start
+the app just like with the example data:
+
+```{r run-own-sl, eval = FALSE}
+databaseConnection <- DBI::dbConnect(RSQLite::SQLite(), path)
+ShinyLipids::run_app(db = databaseConnection)
+```
 
 # Exploring your data
 
-TODO
+A short tour through the app, in the order you will probably use it:
+
+1. **Tables**: click a dataset in the table to load it. The dropdown in
+   the sidebar shows which dataset is selected.
+2. **Main plot**: shows the amounts of your lipids per sample.
+   *Quickmenu → Show class profile* shows one bar per lipid class, and
+   *Show Species Profile* shows the lipid species of one class.
+3. **Sidebar tabs** change what the plots show:
+   - *Features → Plot*: what goes on the x-axis, which colour and which
+     facets, and how bars are stacked.
+   - *Data*: standardisation (for example to 100% of all lipids), a baseline
+     sample, imputing missing values as 0, the log2 transformation and the
+     replicate filter.
+   - *Samples*: choose or remove samples and replicates.
+   - *Filters*: choose lipid classes, categories, chain length, double bonds
+     and hydroxylation.
+4. **The ? buttons** at the bottom of the *Data* and *Features → Plot* tabs
+   explain every option and which options work together.
+5. **Statistics**: tick *Run pairwise t-tests* below the main plot to compare
+   all samples with each other. Error bars (SD, SEM or 95% CI) are chosen in
+   the same box.
+6. **Heatmap** and **Dimensionality reduction** (PCA) show the same data
+   from other angles.
+7. **Downloads**: every plot can be saved as _.pdf_ or as an _.rds_ file
+   with the ggplot object. The points and means of the main plot, and the
+   datasets on the *Tables* page, can be saved as _.csv_.
+
+Two options on the *Data* tab are worth knowing for comparisons:
+
+- **Log2 transform amounts**: a difference of 1 then means a 2-fold change.
+- **Minimum replicates per lipid**: keeps only lipids that were detected in
+  at least that many replicates, either in at least one sample or in every
+  sample. This removes single, unreliable detections before the statistics.
+
+The *Reset everything* button in the Quickmenu sets all options back to
+their defaults.
