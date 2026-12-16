@@ -11,6 +11,15 @@
     stacking "Side by side by amount".
   * The log1p options of the main plot and the heatmap are ignored while log2
     is on, with a caption that says so.
+* New replicate filter on the Data tab: "Minimum replicates per lipid" keeps
+  only lipids detected (value above 0) in at least that many replicates of a
+  sample. "Count replicates" decides how many samples have to reach it:
+  * "In at least one sample" keeps lipids found under only one condition.
+  * "In every sample" keeps only lipids found reliably in all samples.
+  * Only the selected samples and replicates count, technical replicates count
+    once, and "Show proportion of total" uses only the lipids that pass.
+  * The default of 1 keeps every measured lipid, so nothing changes unless the
+    number is raised.
 * New "Bar stacking" menu on the Features → Plot tab with five modes: side by
   side by amount, stacked by amount, side by side or stacked by proportion
   within a group, and the proportion of the total of all classes.
